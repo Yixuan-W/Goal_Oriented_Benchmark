@@ -58,6 +58,7 @@ def mark_coarsen_groups(
     element_errors: np.ndarray,
     coarsenable_groups: list[list[int]],
     fraction: float = 0.1,
+    max_ratio: float = 0.25,
 ) -> list[list[int]]:
     """
     Mark coarsenable groups with *lowest* mean error for coarsening.
@@ -68,6 +69,8 @@ def mark_coarsen_groups(
     element_errors : (n_elems,) array of per-element error indicators.
     coarsenable_groups : list of groups; each group is 4 element indices (siblings).
     fraction : float in (0, 1]. Fraction of groups to mark (e.g. 0.1 = bottom 10%).
+    max_ratio : float in (0, 1]. Only groups with mean error <= max_ratio * max_error
+        are eligible for coarsening.
 
     Returns
     -------
@@ -77,8 +80,26 @@ def mark_coarsen_groups(
         return []
 
     errors = np.asarray(element_errors)
-    group_mean_errors = [np.mean(errors[grp]) for grp in coarsenable_groups]
-    n_mark = max(1, int(np.ceil(fraction * len(coarsenable_groups))))
-    # Sort by mean error ascending (lowest first)
-    order = np.argsort(group_mean_errors)
-    return [coarsenable_groups[i] for i in order[:n_mark]]
+    if errors.size == 0:
+        return []
+
+    max_err = float(np.max(errors))
+    if max_err <= 0.0:
+        return []
+
+    eligible = []
+    threshold = max_ratio * max_err
+    for grp in coarsenable_groups:
+        mean_err = float(np.mean(errors[grp]))
+        if mean_err <= threshold:
+            eligible.append((mean_err, grp))
+
+    if not eligible:
+        return []
+
+    n_mark = int(np.floor(fraction * len(eligible)))
+    if n_mark <= 0:
+        return []
+
+    eligible.sort(key=lambda t: t[0])
+    return [grp for _, grp in eligible[:n_mark]]

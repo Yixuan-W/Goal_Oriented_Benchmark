@@ -50,6 +50,13 @@ def generate_uniform_mesh(
             elems.append([n0, n1, n2, n3])
 
     elems_arr = np.array(elems, dtype=int)
-    # Unique group id per element so we can later coarsen (merge 4 siblings)
+    # Start with one unique root group per element.
     elem_group_id = np.arange(len(elems_arr), dtype=np.int64)
-    return Mesh(nodes=nodes, elems=elems_arr, elem_group_id=elem_group_id)
+    group_parent = {int(g): -1 for g in elem_group_id.tolist()}
+    return Mesh(
+        nodes=nodes,
+        elems=elems_arr,
+        elem_group_id=elem_group_id,
+        group_parent=group_parent,
+        next_group_id=int(len(elems_arr)),
+    )

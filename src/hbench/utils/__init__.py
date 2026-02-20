@@ -1,1 +1,19 @@
-from .visualizer import plot_mesh_stress, plot_convergence
+from .visualizer import (
+    plot_mesh_stress,
+    plot_step_design,
+    plot_density_design,
+    plot_design_mesh_amr,
+    plot_initial_mesh,
+    plot_topopt_history,
+    plot_amr_convergence_efficiency,
+    plot_adaptivity_marks,
+    plot_mesh_size,
+    plot_mesh_transition,
+    compute_element_areas,
+    compute_stress_limits,
+    build_step_animation,
+    build_design_panel,
+    plot_convergence,
+    plot_edge_density,
+    plot_bc_load_schematic,
+)

@@ -106,3 +106,29 @@ def compute_all_stiffness(
     )
     
     return vmapped_get_k(elem_coords)
+
+
+@partial(jax.jit, static_argnames=['gauss_num'])
+def compute_total_strain_energy(
+    mesh_nodes: jnp.ndarray,
+    mesh_elems: jnp.ndarray,
+    u_global: jnp.ndarray,
+    material_props: jnp.ndarray,
+    thickness: float,
+    gauss_num: int = 2,
+) -> jnp.ndarray:
+    """
+    Compute total physical strain energy from element matrices:
+    U = 0.5 * sum_e (u_e^T K_e u_e)
+    """
+    K_elems = compute_all_stiffness(
+        mesh_nodes, mesh_elems, material_props, thickness, gauss_num
+    )
+
+    def get_u_el(nodes_indices):
+        dofs = jnp.column_stack((nodes_indices * 2, nodes_indices * 2 + 1)).flatten()
+        return u_global[dofs]
+
+    u_elems = jax.vmap(get_u_el)(mesh_elems)
+    elem_energy = 0.5 * jnp.einsum("ei,eij,ej->e", u_elems, K_elems, u_elems)
+    return jnp.sum(elem_energy)
