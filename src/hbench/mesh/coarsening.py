@@ -1,7 +1,7 @@
 """h-Coarsening logic: merge 4 sibling quads (from one refinement) into 1."""
 import numpy as np
 from .mesh import Mesh
-from .refinement import _element_levels, _edge_to_elems
+from .refinement import _element_levels, _geometric_neighbors
 
 
 def filter_coarsen_groups_1_irregular(
@@ -16,9 +16,8 @@ def filter_coarsen_groups_1_irregular(
     if not groups_to_coarsen:
         return []
     elem_levels = _element_levels(mesh)
-    edge_to_elems = _edge_to_elems(mesh.elems)
-    connectivity = mesh.elems
-    n_elems = len(connectivity)
+    geo = _geometric_neighbors(mesh.nodes, mesh.elems)
+    n_elems = len(mesh.elems)
     out = []
     for grp in groups_to_coarsen:
         g = [int(e) for e in grp if 0 <= int(e) < n_elems]
@@ -31,16 +30,12 @@ def filter_coarsen_groups_1_irregular(
         L = int(levels_g[0])
         has_finer_neighbor = False
         for e in g:
-            conn = connectivity[e]
-            for i in range(4):
-                a, b = int(conn[i]), int(conn[(i + 1) % 4])
-                key = (min(a, b), max(a, b))
-                for n in edge_to_elems.get(key, []):
-                    if n in group_set:
-                        continue
-                    if int(elem_levels[n]) > L:
-                        has_finer_neighbor = True
-                        break
+            for n in geo.get(e, set()):
+                if n in group_set:
+                    continue
+                if int(elem_levels[n]) > L:
+                    has_finer_neighbor = True
+                    break
             if has_finer_neighbor:
                 break
         if not has_finer_neighbor:

@@ -37,18 +37,10 @@ def find_boundary_nodes(
 
 # --- Standard Selectors ---
 
-def on_left_boundary(length, height):
-    """Returns selector for x = 0"""
+def on_left_boundary(_length, _height):
+    """Returns selector for x = 0. Params kept for consistent (length, height) API."""
     return lambda x, y, tol: np.abs(x) < tol
 
-def on_right_boundary(length, height):
-    """Returns selector for x = L"""
+def on_right_boundary(length, _height):
+    """Returns selector for x = L. Params kept for consistent (length, height) API."""
     return lambda x, y, tol: np.abs(x - length) < tol
-
-def on_bottom_boundary(length, height):
-    """Returns selector for y = -H/2"""
-    return lambda x, y, tol: np.abs(y + height/2) < tol
-
-def on_top_boundary(length, height):
-    """Returns selector for y = H/2"""
-    return lambda x, y, tol: np.abs(y - height/2) < tol

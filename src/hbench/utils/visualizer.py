@@ -4,69 +4,11 @@ import numpy as np
 from matplotlib.collections import PolyCollection
 from matplotlib.colors import LogNorm
 import math
-from PIL import Image
 
 
 def _mesh_polygons(mesh) -> list[np.ndarray]:
     nodes = mesh.nodes
     return [nodes[el] for el in mesh.elems]
-
-
-def _convert_stress_units(stress: np.ndarray, stress_unit: str) -> np.ndarray:
-    stress = np.asarray(stress, dtype=float)
-    if stress_unit == "MPa":
-        return stress / 1e6
-    if stress_unit == "kPa":
-        return stress / 1e3
-    return stress
-
-
-def compute_stress_limits(
-    stress_list,
-    stress_unit: str = "MPa",
-    lower_percentile=None,
-    upper_percentile=None,
-):
-    """
-    Compute global stress color limits for consistent step-to-step comparison.
-    """
-    if not stress_list:
-        return (0.0, 1.0)
-
-    flat = np.concatenate([np.asarray(s).ravel() for s in stress_list])
-    flat = _convert_stress_units(flat, stress_unit)
-    if flat.size == 0:
-        return (0.0, 1.0)
-
-    if lower_percentile is None:
-        vmin = float(np.min(flat))
-    else:
-        vmin = float(np.percentile(flat, lower_percentile))
-
-    if upper_percentile is None:
-        vmax = float(np.max(flat))
-    else:
-        vmax = float(np.percentile(flat, upper_percentile))
-
-    if not np.isfinite(vmin):
-        vmin = 0.0
-    if not np.isfinite(vmax):
-        vmax = 1.0
-    if vmax <= vmin:
-        vmax = vmin + 1e-12
-    return (vmin, vmax)
-
-
-def compute_element_areas(mesh) -> np.ndarray:
-    """Compute area of each quadrilateral element via shoelace formula."""
-    polys = _mesh_polygons(mesh)
-    areas = []
-    for p in polys:
-        x = p[:, 0]
-        y = p[:, 1]
-        area = 0.5 * np.abs(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)))
-        areas.append(area)
-    return np.asarray(areas, dtype=float)
 
 
 def _plot_wire_mesh(ax, mesh, title: str):
@@ -105,7 +47,7 @@ def plot_adaptivity_marks(
                 coarsen_set.add(int(e))
 
     polys = _mesh_polygons(mesh)
-    fig, ax = plt.subplots(figsize=(8.5, 3.8))
+    _, ax = plt.subplots(figsize=(8.5, 3.8))
     base = PolyCollection(
         polys,
         facecolors="white",
@@ -155,113 +97,6 @@ def plot_adaptivity_marks(
         plt.show()
 
 
-def _build_stats_text(mesh, areas: np.ndarray) -> str:
-    h = np.sqrt(np.maximum(areas, 1e-16))
-    return (
-        f"Elems: {mesh.num_elems}\n"
-        f"Nodes: {mesh.num_nodes} | DOFs: {mesh.num_nodes * 2}\n"
-        f"A_min/max: {areas.min():.3e} / {areas.max():.3e}\n"
-        f"h_min/max: {h.min():.3e} / {h.max():.3e}"
-    )
-
-
-def plot_mesh_stress(
-    mesh,
-    stress,
-    title="Von Mises Stress",
-    file_name=None,
-    stress_unit: str = "MPa",
-    vmin=None,
-    vmax=None,
-):
-    """Plot element-wise stress on the mesh with explicit units and mesh lines."""
-    polys = _mesh_polygons(mesh)
-    areas = compute_element_areas(mesh)
-
-    stress = np.asarray(stress, dtype=float)
-    stress_plot = _convert_stress_units(stress, stress_unit)
-
-    coll = PolyCollection(
-        polys,
-        array=stress_plot,
-        cmap="turbo",
-        edgecolors="black",
-        linewidths=0.25,
-    )
-    if vmin is not None or vmax is not None:
-        coll.set_clim(vmin=vmin, vmax=vmax)
-
-    fig, ax = plt.subplots(figsize=(11, 4))
-    ax.add_collection(coll)
-    ax.autoscale()
-    ax.set_aspect("equal")
-    plt.colorbar(coll, label=f"Von Mises Stress ({stress_unit})")
-    plt.title(title)
-    plt.xlabel("X")
-    plt.ylabel("Y")
-    ax.text(
-        0.01,
-        0.99,
-        _build_stats_text(mesh, areas),
-        transform=ax.transAxes,
-        va="top",
-        ha="left",
-        fontsize=8,
-        bbox=dict(boxstyle="round", facecolor="white", alpha=0.8),
-    )
-
-    if file_name:
-        plt.savefig(file_name, dpi=150, bbox_inches="tight")
-        plt.close()
-    else:
-        plt.show()
-
-
-def plot_step_design(
-    mesh,
-    stress,
-    step: int,
-    rel_error: float,
-    file_name=None,
-    stress_unit: str = "MPa",
-    vmin=None,
-    vmax=None,
-    cmap: str = "viridis",
-):
-    """
-    Single paper-style figure per step: mesh + Von Mises stress.
-    Minimal annotation (step, N_elems, est. error %) — suitable for articles.
-    """
-    polys = _mesh_polygons(mesh)
-    stress_plot = _convert_stress_units(np.asarray(stress, dtype=float), stress_unit)
-
-    fig, ax = plt.subplots(figsize=(8, 3.5))
-    coll = PolyCollection(
-        polys,
-        array=stress_plot,
-        cmap=cmap,
-        edgecolors="black",
-        linewidths=0.2,
-    )
-    if vmin is not None or vmax is not None:
-        coll.set_clim(vmin=vmin, vmax=vmax)
-    ax.add_collection(coll)
-    ax.autoscale()
-    ax.set_aspect("equal")
-    cbar = plt.colorbar(coll, ax=ax, label=f"σ_vM ({stress_unit})", shrink=0.8)
-    cbar.ax.tick_params(labelsize=8)
-    ax.set_title(f"Step {step}  —  N = {mesh.num_elems}  ·  η = {rel_error:.2f}%", fontsize=11)
-    ax.set_xlabel("x")
-    ax.set_ylabel("y")
-    ax.tick_params(labelsize=9)
-
-    if file_name:
-        plt.savefig(file_name, dpi=150, bbox_inches="tight")
-        plt.close()
-    else:
-        plt.show()
-
-
 def plot_density_design(
     mesh,
     density,
@@ -280,7 +115,7 @@ def plot_density_design(
     if threshold is not None:
         rho = (rho >= threshold).astype(float)
 
-    fig, ax = plt.subplots(figsize=(8, 3.5))
+    _, ax = plt.subplots(figsize=(8, 3.5))
     coll = PolyCollection(
         polys,
         array=rho,
@@ -301,92 +136,6 @@ def plot_density_design(
 
     if file_name:
         plt.savefig(file_name, dpi=180, bbox_inches="tight", pad_inches=0.02)
-        plt.close()
-    else:
-        plt.show()
-
-
-def plot_design_mesh_amr(
-    mesh,
-    density,
-    title: str | None = None,
-    file_name: str | None = None,
-    rho_min: float = 1e-3,
-    edge_color: str = "#3344aa",
-    edge_linewidth: float = 0.22,
-    show_colorbar: bool = True,
-    figsize: tuple[float, float] | None = None,
-    dpi: int = 250,
-):
-    """
-    Paper-style topology view (Wang et al. 2010, Figures 5-6):
-    density field on a **log-scale jet** colormap overlaid with thin
-    uniform mesh edges so the adaptive mesh structure is clearly visible.
-
-    Colorbar ticks: 0.001 / 0.01 / 0.1 / 1  (log scale).
-    """
-    polys = _mesh_polygons(mesh)
-    rho = np.asarray(density, dtype=float).copy()
-    rho = np.nan_to_num(rho, nan=rho_min, posinf=1.0, neginf=rho_min)
-    rho = np.clip(rho, rho_min, 1.0)
-
-    norm = LogNorm(vmin=rho_min, vmax=1.0)
-
-    # Determine figure size from domain aspect ratio
-    if figsize is None:
-        xs = mesh.nodes[:, 0]
-        ys = mesh.nodes[:, 1]
-        aspect = (xs.max() - xs.min()) / max(ys.max() - ys.min(), 1e-12)
-        fig_h = 4.8
-        fig_w = min(fig_h * aspect + 1.6, 16.0)  # +1.6 for colorbar room
-        figsize = (fig_w, fig_h)
-
-    fig, ax = plt.subplots(figsize=figsize)
-
-    # --- density fill ---
-    coll = PolyCollection(
-        polys,
-        array=rho,
-        cmap="jet",
-        norm=norm,
-        edgecolors="none",
-        linewidths=0.0,
-    )
-    ax.add_collection(coll)
-
-    # --- mesh edges (uniform thin blue, visible on both solid & void) ---
-    edge_coll = PolyCollection(
-        polys,
-        facecolors="none",
-        edgecolors=edge_color,
-        linewidths=edge_linewidth,
-    )
-    ax.add_collection(edge_coll)
-
-    ax.autoscale()
-    ax.set_aspect("equal")
-    ax.set_axis_off()
-    if title:
-        ax.set_title(title, fontsize=11, pad=8)
-
-    # --- colorbar (log ticks matching the paper) ---
-    if show_colorbar:
-        cbar = plt.colorbar(
-            coll, ax=ax, fraction=0.046, pad=0.03, aspect=25,
-        )
-        ticks = [t for t in [rho_min, 1e-2, 1e-1, 1.0] if rho_min <= t <= 1.0]
-        if ticks:
-            cbar.set_ticks(ticks)
-            cbar.ax.set_yticklabels([f"{t:g}" for t in ticks])
-        cbar.ax.tick_params(labelsize=10, length=3)
-        if hasattr(cbar.outline, "set_linewidth"):
-            cbar.outline.set_linewidth(0.8)
-        if hasattr(cbar.outline, "set_linestyle"):
-            cbar.outline.set_linestyle("--")
-
-    fig.tight_layout(pad=0.3)
-    if file_name:
-        plt.savefig(file_name, dpi=dpi, bbox_inches="tight", pad_inches=0.04)
         plt.close()
     else:
         plt.show()
@@ -441,29 +190,21 @@ def plot_initial_mesh(
         plt.show()
 
 
-def _hex_to_rgba(hex_color: str) -> np.ndarray:
-    """Convert hex color to RGBA array (0-1)."""
-    hex_color = hex_color.lstrip("#")
-    if len(hex_color) == 6:
-        r = int(hex_color[0:2], 16) / 255.0
-        g = int(hex_color[2:4], 16) / 255.0
-        b = int(hex_color[4:6], 16) / 255.0
-        return np.array([r, g, b, 1.0], dtype=float)
-    return np.array([0.0, 0.2, 1.0, 1.0], dtype=float)
-
-
 def plot_amr_convergence_efficiency(
     opt_steps: list[int] | np.ndarray,
     rel_l1_diff_pct: list[float] | np.ndarray,
     unknowns: list[int] | np.ndarray,
     lmax_hist: list[int] | np.ndarray | None = None,
+    compliance_hist: list[float] | np.ndarray | None = None,
     title: str = "Dynamic AMR Convergence/Efficiency",
     file_name: str | None = None,
 ):
     """
-    One clean benchmark figure:
-    - Relative L1 difference (%) vs optimization step (log scale)
-    - Number of unknowns vs optimization step
+    One benchmark figure:
+    - Left: relative L1 difference (%) vs step (log scale)
+    - Right: number of unknowns vs step
+    - Right (offset): compliance vs step, if compliance_hist is provided
+    - Vertical dashed lines at lmax increases
     """
     if len(opt_steps) == 0:
         return
@@ -484,6 +225,14 @@ def plot_amr_convergence_efficiency(
     ax2.set_ylabel("#Unknowns", color="#2a6fdb")
     ax2.tick_params(axis="y", labelcolor="#2a6fdb")
 
+    if compliance_hist is not None and len(compliance_hist) == len(x):
+        y_c = np.asarray(compliance_hist, dtype=float)
+        ax3 = ax1.twinx()
+        ax3.spines["right"].set_position(("outward", 55))
+        ax3.plot(x, y_c, "-", color="#2e7d32", lw=1.5, label="Compliance")
+        ax3.set_ylabel("Compliance", color="#2e7d32")
+        ax3.tick_params(axis="y", labelcolor="#2e7d32")
+
     if lmax_hist is not None and len(lmax_hist) == len(x):
         lmax = np.asarray(lmax_hist, dtype=int)
         for i in range(1, len(lmax)):
@@ -495,175 +244,6 @@ def plot_amr_convergence_efficiency(
 
     if file_name:
         plt.savefig(file_name, dpi=180, bbox_inches="tight")
-        plt.close()
-    else:
-        plt.show()
-
-
-def plot_topopt_history(
-    compliance_hist: list[float],
-    change_hist: list[float],
-    file_name: str | None = None,
-):
-    """
-    Plot topology optimization convergence history.
-    """
-    if not compliance_hist:
-        return
-
-    it = np.arange(1, len(compliance_hist) + 1)
-    comp = np.asarray(compliance_hist, dtype=float)
-    comp_norm = comp / max(comp[0], 1e-16)
-    chg = np.asarray(change_hist, dtype=float)
-
-    fig, ax1 = plt.subplots(figsize=(7, 4.5))
-    ax1.plot(it, comp_norm, "-o", color="tab:blue", ms=3, lw=1.3)
-    ax1.set_xlabel("Iteration")
-    ax1.set_ylabel("Normalized Compliance", color="tab:blue")
-    ax1.tick_params(axis="y", labelcolor="tab:blue")
-    ax1.grid(True, ls="-", alpha=0.3)
-
-    ax2 = ax1.twinx()
-    ax2.semilogy(it, np.maximum(chg, 1e-12), "-", color="tab:red", lw=1.2)
-    ax2.set_ylabel("max|rho(k+1)-rho(k)|", color="tab:red")
-    ax2.tick_params(axis="y", labelcolor="tab:red")
-    ax1.set_title("Topology Optimization Convergence")
-
-    fig.tight_layout()
-    if file_name:
-        plt.savefig(file_name, dpi=180, bbox_inches="tight")
-        plt.close()
-    else:
-        plt.show()
-
-
-def build_step_animation(
-    image_files: list[str],
-    output_file: str = "results_steps.gif",
-    duration_ms: int = 700,
-):
-    """
-    Build an animated GIF from per-step image files.
-    """
-    existing = [p for p in image_files if p]
-    if not existing:
-        return None
-
-    frames = []
-    for path in existing:
-        try:
-            frames.append(Image.open(path).convert("RGB"))
-        except OSError:
-            continue
-
-    if not frames:
-        return None
-
-    frames[0].save(
-        output_file,
-        save_all=True,
-        append_images=frames[1:],
-        duration=duration_ms,
-        loop=0,
-    )
-    for f in frames:
-        f.close()
-    return output_file
-
-
-def build_design_panel(
-    image_files: list[str],
-    labels: list[str] | None = None,
-    output_file: str = "results_design_panel.png",
-    ncols: int = 2,
-):
-    """
-    Build a panel figure from selected step images (e.g., early/mid/late/final).
-    """
-    files = [p for p in image_files if p]
-    if not files:
-        return None
-
-    n = len(files)
-    ncols = max(1, int(ncols))
-    nrows = int(math.ceil(n / ncols))
-    fig, axes = plt.subplots(nrows, ncols, figsize=(4.2 * ncols, 3.8 * nrows))
-    axes = np.atleast_1d(axes).ravel()
-
-    for i, ax in enumerate(axes):
-        if i >= n:
-            ax.axis("off")
-            continue
-        img = plt.imread(files[i])
-        ax.imshow(img)
-        ax.axis("off")
-        if labels is not None and i < len(labels):
-            ax.set_title(labels[i], fontsize=10)
-
-    fig.tight_layout()
-    if output_file:
-        plt.savefig(output_file, dpi=180, bbox_inches="tight")
-        plt.close()
-    else:
-        plt.show()
-    return output_file
-
-
-def plot_mesh_size(
-    mesh,
-    title="Mesh Unit Size",
-    file_name=None,
-):
-    """Plot per-element area and characteristic size h=sqrt(A)."""
-    polys = _mesh_polygons(mesh)
-    areas = compute_element_areas(mesh)
-    h = np.sqrt(np.maximum(areas, 1e-16))
-
-    fig, axes = plt.subplots(1, 2, figsize=(14, 4.5))
-
-    area_min = max(float(np.min(areas)), 1e-16)
-    area_max = max(float(np.max(areas)), area_min * 1.000001)
-    area_norm = LogNorm(vmin=area_min, vmax=area_max)
-    coll_a = PolyCollection(
-        polys,
-        array=areas,
-        cmap="magma",
-        edgecolors="black",
-        linewidths=0.2,
-        norm=area_norm,
-    )
-    axes[0].add_collection(coll_a)
-    axes[0].autoscale()
-    axes[0].set_aspect("equal")
-    axes[0].set_title("Element Area A (length^2)")
-    axes[0].set_xlabel("X")
-    axes[0].set_ylabel("Y")
-    plt.colorbar(coll_a, ax=axes[0], label="A (length^2)")
-
-    h_min = max(float(np.min(h)), 1e-16)
-    h_max = max(float(np.max(h)), h_min * 1.000001)
-    h_norm = LogNorm(vmin=h_min, vmax=h_max)
-    coll_h = PolyCollection(
-        polys,
-        array=h,
-        cmap="cividis",
-        edgecolors="black",
-        linewidths=0.2,
-        norm=h_norm,
-    )
-    axes[1].add_collection(coll_h)
-    axes[1].autoscale()
-    axes[1].set_aspect("equal")
-    axes[1].set_title("Element Size h = sqrt(A) (length)")
-    axes[1].set_xlabel("X")
-    axes[1].set_ylabel("Y")
-    plt.colorbar(coll_h, ax=axes[1], label="h (length)")
-
-    fig.suptitle(f"{title}\n{_build_stats_text(mesh, areas)}", fontsize=10)
-    fig.tight_layout()
-
-    if file_name:
-        plt.savefig(file_name, dpi=150, bbox_inches="tight")
         plt.close()
     else:
         plt.show()
@@ -1041,31 +621,6 @@ def plot_bc_load_schematic(
     fig.tight_layout()
     if file_name:
         plt.savefig(file_name, dpi=dpi, bbox_inches="tight", pad_inches=0.05)
-        plt.close()
-    else:
-        plt.show()
-
-
-def plot_convergence(dofs_log, error_log, title="Convergence", file_name=None):
-    """Plot Error vs DOFs on Log-Log scale."""
-    plt.figure(figsize=(6, 5))
-    plt.loglog(dofs_log, error_log, '-o', label='h-Adaptive')
-
-    # Reference slope -0.5
-    if len(dofs_log) > 1:
-        ref_dofs = np.array([dofs_log[0], dofs_log[-1]])
-        ref_err = error_log[0] * (ref_dofs/ref_dofs[0])**(-0.5)
-        plt.loglog(ref_dofs, ref_err, 'k--', label='O(N^-0.5)')
-
-    plt.xlabel("Degrees of Freedom (DOF)")
-    plt.ylabel("Relative Energy Error (%)")
-    plt.grid(True, which="both", ls="-")
-    plt.legend()
-    plt.title(title)
-
-    if file_name:
-        plt.savefig(file_name, dpi=150, bbox_inches='tight')
-        print(f"Convergence plot saved to {file_name}")
         plt.close()
     else:
         plt.show()
