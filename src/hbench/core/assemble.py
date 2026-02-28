@@ -263,6 +263,54 @@ def _apply_symmetric_constraints(
 
 
 # ------------------------------------------------------------------
+# Cache for hanging-node constraints (recompute only when mesh changes)
+# ------------------------------------------------------------------
+
+_hanging_cache_nodes = None
+_hanging_cache_elems = None
+_hanging_cache_constraints = None
+
+
+def _get_hanging_constraints_cached(mesh_nodes, mesh_elems):
+    """Return hanging-node constraints; reuse cached result when mesh
+    ndarray objects are unchanged.
+
+    Uses object identity (not id tuples) to avoid stale hits from id reuse.
+    """
+    global _hanging_cache_nodes, _hanging_cache_elems, _hanging_cache_constraints
+    if (
+        mesh_nodes is _hanging_cache_nodes
+        and mesh_elems is _hanging_cache_elems
+        and _hanging_cache_constraints is not None
+    ):
+        return _hanging_cache_constraints
+    _hanging_cache_nodes = mesh_nodes
+    _hanging_cache_elems = mesh_elems
+    _hanging_cache_constraints = _find_hanging_node_constraints(mesh_nodes, mesh_elems)
+    return _hanging_cache_constraints
+
+
+def build_hanging_node_projection(mesh_nodes, mesh_elems, bc_fixed_dofs):
+    """
+    Build only the hanging-node projection matrix C (no K assembly).
+    Used to count free unknowns without a full assemble+solve.
+    Uses the same constraint cache as assemble_global_system.
+    """
+    n_dof = len(mesh_nodes) * 2
+    fixed_dofs = (
+        np.array(bc_fixed_dofs, dtype=int)
+        if len(bc_fixed_dofs)
+        else np.array([], dtype=int)
+    )
+    constraints = _get_hanging_constraints_cached(mesh_nodes, mesh_elems)
+    if not constraints:
+        return None
+    fixed_set = set(int(d) for d in fixed_dofs.tolist())
+    C, _ = _build_constraint_projection(n_dof, constraints, fixed_set)
+    return C
+
+
+# ------------------------------------------------------------------
 # Global assembly
 # ------------------------------------------------------------------
 
@@ -277,6 +325,7 @@ def assemble_global_system(
 ):
     """
     Build global K matrix, F vector, and hanging-node projection C.
+    Computes element stiffness once; returns unscaled K0_elems for reuse in compliance.
 
     Parameters
     ----------
@@ -296,17 +345,20 @@ def assemble_global_system(
         Projection for hanging-node constraints.  After solving
         K v = F, recover displacements via  u = C_proj @ v.
         None when there are no hanging nodes.
+    K0_elems : (M, 8, 8) np.ndarray
+        Unscaled element stiffness matrices for reuse in element_compliance_terms.
     """
     n_nodes = len(mesh_nodes)
     n_dof = n_nodes * 2
 
-    # 1. Compute Element Matrices (JAX)
+    # 1. Compute element matrices once (unscaled)
     j_nodes = jnp.array(mesh_nodes)
     j_elems = jnp.array(mesh_elems)
     j_mat = jnp.array(material_props)
-
     K_elems = compute_all_stiffness(j_nodes, j_elems, j_mat, thickness)
-    K_elems_np = np.array(K_elems)
+    K0_elems_np = np.array(K_elems)
+
+    K_elems_np = K0_elems_np.copy()
     if elem_stiffness_scale is not None:
         scale = np.asarray(elem_stiffness_scale, dtype=float).reshape((-1, 1, 1))
         if scale.shape[0] != K_elems_np.shape[0]:
@@ -340,8 +392,8 @@ def assemble_global_system(
         else np.array([], dtype=int)
     )
 
-    # 5. Symmetric hanging-node projection (Eq. 8)
-    hanging_constraints = _find_hanging_node_constraints(mesh_nodes, mesh_elems)
+    # 5. Symmetric hanging-node projection (Eq. 8); use cached constraints
+    hanging_constraints = _get_hanging_constraints_cached(mesh_nodes, mesh_elems)
     K_global, F_global, C_proj = _apply_symmetric_constraints(
         K_global, F_global, hanging_constraints, fixed_dofs
     )
@@ -358,4 +410,4 @@ def assemble_global_system(
         )
         F_global[fixed_dofs] = 0.0
 
-    return K_global, F_global, C_proj
+    return K_global, F_global, C_proj, K0_elems_np

@@ -15,16 +15,20 @@ def element_dofs(mesh_elems: np.ndarray) -> np.ndarray:
     return el_dofs
 
 
-def element_compliance_terms(mesh_nodes, mesh_elems, u_global, D, thickness):
-    """ce[e] = u_e^T K0_e u_e  (unit-material element stiffness)."""
-    K0_elems = np.array(
-        compute_all_stiffness(
-            jnp.array(mesh_nodes),
-            jnp.array(mesh_elems),
-            jnp.array(D),
-            thickness,
+def element_compliance_terms(
+    mesh_nodes, mesh_elems, u_global, D, thickness, K0_elems=None
+):
+    """ce[e] = u_e^T K0_e u_e  (unit-material element stiffness).
+    If K0_elems is provided (e.g. from assemble_global_system), it is reused to avoid recomputation."""
+    if K0_elems is None:
+        K0_elems = np.array(
+            compute_all_stiffness(
+                jnp.array(mesh_nodes),
+                jnp.array(mesh_elems),
+                jnp.array(D),
+                thickness,
+            )
         )
-    )
     dofs = element_dofs(np.asarray(mesh_elems, dtype=np.int64))
     u_e = np.asarray(u_global)[dofs]
     return np.einsum("ei,eij,ej->e", u_e, K0_elems, u_e)

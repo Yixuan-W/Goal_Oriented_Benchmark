@@ -14,6 +14,7 @@ class MBBProblem:
     """
     Half-domain MBB beam for compliance-minimisation topology optimisation.
     """
+    NAME = "mbb"
 
     def __init__(self, length=3.0, height=1.0, thickness=1.0):
         self.L = length

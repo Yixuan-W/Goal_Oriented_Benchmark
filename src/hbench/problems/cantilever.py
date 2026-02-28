@@ -19,6 +19,7 @@ class CantileverProblem:
     Fixed (clamped) at x = 0.
     Concentrated downward unit load at (L, 0).
     """
+    NAME = "cantilever"
 
     def __init__(self, length=2.0, height=1.0, thickness=1.0):
         self.L = length
