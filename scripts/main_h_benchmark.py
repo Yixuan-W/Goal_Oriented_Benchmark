@@ -5,10 +5,9 @@ Implements the Dynamic AMR strategy from:
   Wang, de Sturler & Paulino (2010), "Dynamic Adaptive Mesh Refinement
   for Topology Optimization", arXiv:1009.4975v1.
 
-Two modes
----------
-  dynamic : Continual refinement + derefinement  (paper's proposed method).
-  static  : Sequential refine-only               (Costa & Alves / Stainko baseline).
+CLI modes:
+  compare : dynamic AMR + uniform reference + Eq. 10 design difference.
+  uniform : fixed uniform reference run.
 """
 
 import argparse
@@ -45,13 +44,11 @@ def _ensure_writable_cache_env():
 _ensure_writable_cache_env()
 
 import numpy as np
-from scipy.spatial import cKDTree
 
 from hbench.common import get_constitutive_matrix
 from hbench.core import (
     assemble_global_system,
     build_hanging_node_projection,
-    compute_r_amr,
     count_free_unknowns,
     element_compliance_terms,
     filter_sensitivities,
@@ -74,12 +71,10 @@ from hbench.mesh import (
 )
 from hbench.problems import available_problem_names, make_problem
 from hbench.utils import (
-    plot_adaptivity_marks,
     plot_amr_convergence_efficiency,
     plot_bc_load_schematic,
     plot_edge_density,
     plot_initial_mesh,
-    plot_mesh_transition,
 )
 
 
@@ -88,12 +83,6 @@ from hbench.utils import (
 # ===================================================================
 
 _DEFAULT_PROBLEM_NAME = available_problem_names()[0]
-
-# Global, problem-agnostic AMR controller policy used by default benchmark runs.
-# These are intentionally fixed (not exposed as CLI knobs) to keep comparisons
-# consistent across problems.
-_GLOBAL_AMR_UTILITY_MIN_IMPROVE = 2e-3
-_GLOBAL_AMR_UTILITY_PATIENCE = 3
 
 
 def _make_problem(name: str):
@@ -129,29 +118,6 @@ def _select_evenly_spaced(items: list[dict], n_keep: int) -> list[dict]:
     while len(uniq) > n_keep:
         uniq.pop(len(uniq) // 2)
     return [items[i] for i in uniq]
-
-
-def _write_amr_table(file_name: str, rows: list[dict]):
-    """Write AMR summary table.
-
-    Note: output column ``lmax`` uses paper convention (1-based), not internal
-    mesh-level indexing (0-based).
-    """
-    headers = ["opt_step", "lmax", "num_elem", "num_unknowns", "compliance"]
-    with open(file_name, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=headers)
-        writer.writeheader()
-        for r in rows:
-            lmax_paper = int(r.get("lmax_paper", _paper_lmax(int(r["lmax"]))))
-            writer.writerow(
-                {
-                    "opt_step": int(r["step"]),
-                    "lmax": lmax_paper,
-                    "num_elem": int(r["elems"]),
-                    "num_unknowns": int(r["dofs"]),
-                    "compliance": f"{float(r['compliance']):.6e}",
-                }
-            )
 
 
 def _write_amr_events(
@@ -237,7 +203,6 @@ def _write_controller_kpi(file_name: str, row: dict):
         "amr_mesh_changes",
         "amr_trigger_case_i",
         "amr_trigger_case_ii",
-        "amr_trigger_case_iii",
         "mean_solve_time",
         "total_solve_time",
         "final_elems",
@@ -246,13 +211,8 @@ def _write_controller_kpi(file_name: str, row: dict):
         "final_d_rho",
         "final_dC_pct",
         "remesh_counts_by_penal",
-        "hard_max_multiplier",
         "coarsen_hysteresis",
         "rmin_filter_effective",
-        "amr_utility_locks",
-        "amr_utility_min_improve",
-        "amr_utility_patience",
-        "amr_utility_min_remeshes",
     ]
     with open(file_name, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=headers)
@@ -264,19 +224,7 @@ def _write_controller_kpi(file_name: str, row: dict):
 def _cleanup_previous_outputs(prefix: str):
     patterns = [
         f"{prefix}_initial_mesh.png",
-        f"{prefix}_step_*_marks.png",
-        f"{prefix}_step_*_mesh.png",
-        f"{prefix}_amr_*_filled.png",
-        f"{prefix}_amr_*_binary.png",
-        f"{prefix}_uniform_*_filled.png",
-        f"{prefix}_uniform_*_binary.png",
-        f"{prefix}_design_diff_filled.png",
-        f"{prefix}_amr_uniform_final_*.png",
-        f"{prefix}_history.png",
-        f"{prefix}_error_convergence.png",
-        f"{prefix}_snapshot_*.png",
         f"{prefix}_dynamic_amr_curve.png",
-        f"{prefix}_amr_table.csv",
         f"{prefix}_amr_events.csv",
         f"{prefix}_controller_kpi.csv",
         f"{prefix}_uniform_summary.csv",
@@ -287,8 +235,6 @@ def _cleanup_previous_outputs(prefix: str):
         f"{prefix}_uniform_mid.png",
         f"{prefix}_uniform_final.png",
         f"{prefix}_problem_schematic.png",
-        f"{prefix}_bc_load.png",
-        f"{prefix}_final.png",
         f"{prefix}_design_diff.png",
     ]
     for pat in patterns:
@@ -323,12 +269,16 @@ def _effective_filter_rmin(
     rmin_min_elems: float,
     mesh,
     *,
+    target_lmax: int = 0,
     context: str = "",
 ) -> float:
     """Return filter radius with optional coarse-grid floor.
 
-    The floor enforces at least ``rmin_min_elems`` element widths on the
-    current base mesh to keep filtering active and problem-agnostic.
+    The floor enforces at least ``rmin_min_elems`` element widths based on
+    the *finest expected* element size.  For AMR runs, pass ``target_lmax``
+    so the floor is computed at the finest refinement level rather than the
+    initial coarse mesh — this keeps the effective rmin consistent with
+    a uniform reference mesh at the same resolution.
     """
     rmin_user = max(float(rmin_user), 0.0)
     rmin_min_elems = max(float(rmin_min_elems), 0.0)
@@ -336,14 +286,16 @@ def _effective_filter_rmin(
         return rmin_user
 
     h_min = float(np.sqrt(np.min(element_areas(mesh))))
-    rmin_floor = rmin_min_elems * h_min
+    h_min_finest = h_min / (2 ** max(int(target_lmax), 0))
+    rmin_floor = rmin_min_elems * h_min_finest
     rmin_eff = max(rmin_user, rmin_floor)
     if rmin_eff > rmin_user + 1e-12:
         ctx = f" ({context})" if context else ""
+        lmax_note = f", target_lmax={target_lmax}" if target_lmax > 0 else ""
         print(
             f"  [FILTER{ctx}] effective rmin raised from {rmin_user:.4f} to "
-            f"{rmin_eff:.4f} to cover >= {rmin_min_elems:.2f} coarse elements "
-            f"(h_min={h_min:.4f})."
+            f"{rmin_eff:.4f} to cover >= {rmin_min_elems:.2f} finest elements "
+            f"(h_min_finest={h_min_finest:.4f}{lmax_note})."
         )
     return rmin_eff
 
@@ -533,8 +485,7 @@ def run_topopt_h_adaptive(
     penal_step: float = 0.5,
     rmin: float = 0.04,
     density_tol: float = 0.01,
-    velocity_tol: float = 0.003,
-    d_rho_final_tol: float = 0.02,
+    velocity_tol_ratio: float = 0.04,
     max_dofs: int = 500000,
     rho_s: float = 0.50,
     amr_band_scale: float = 1.0,
@@ -545,16 +496,12 @@ def run_topopt_h_adaptive(
     adapt_comp_tol: float = 1e-2,
     move_limit: float = 0.08,
     max_lmax: int = 2,
-    save_debug_plots: bool = False,
     init_nex: int = 64,
     init_ney: int = 32,
     linear_solver: str = "minres",
     linear_rtol: float = 1e-8,
     linear_maxiter: int = 4000,
     linear_warm_start: bool = True,
-    hard_max_multiplier: float = 3.0,
-    post_adapt_cooldown_steps: int = 5,
-    continuation_mesh_gap_steps: int = 5,
     rmin_min_elems: float = 1.5,
 ):
     """
@@ -563,15 +510,16 @@ def run_topopt_h_adaptive(
     Key features aligned with the paper:
       * Deterministic marking (ALL solid + band, ALL void groups).
       * Continual refinement + derefinement on every level.
-      * p-continuation using area-weighted velocity (penal_init -> penal_final).
+      * p-continuation gated by area-weighted velocity + compliance.
+        Velocity (d_rho_vel) is robust to mesh-change perturbations that
+        keep raw d_rho at the move limit on AMR meshes.  Final convergence
+        at penal_final uses d_rho (mesh stabilises at the last penalty).
       * Single density threshold rho_s.
-      * Paper-like adaptation triggers: CASE(i) compliance-stable,
-        CASE(ii) unconditional max-interval, CASE(iii) starvation escape.
+      * Paper-like adaptation triggers: CASE(i) near-local-minimum,
+        CASE(ii) unconditional max-interval.
       * Global AMR band: r_AMR = amr_band_scale * rmin.
       * Coarsen hysteresis (coarsen at 1.25*r_AMR) to prevent mesh churn.
       * Timing: paper baseline uses adapt_min_interval=5, adapt_max_interval=10.
-      * Utility-based remesh lock (last-resort safeguard, never blocks
-        reaching target lmax at least once).
       * Diagonal rescaling in the linear solver.
       * Symmetric hanging-node projection (Eq. 8).
     """
@@ -586,21 +534,14 @@ def run_topopt_h_adaptive(
     rho_min = 1e-3
     penal = penal_init
     move_limit = max(float(move_limit), 1e-14)
-    hard_max_multiplier = max(float(hard_max_multiplier), 1.0)
-    post_adapt_cooldown_steps = max(int(post_adapt_cooldown_steps), 0)
-    continuation_mesh_gap_steps = max(int(continuation_mesh_gap_steps), 0)
+    velocity_tol_ratio = max(float(velocity_tol_ratio), 1e-6)
+    velocity_tol = velocity_tol_ratio * move_limit
     rmin_min_elems = max(float(rmin_min_elems), 0.0)
-    post_penal_cooldown_steps = adapt_min_interval
-    amr_utility_min_improve = float(_GLOBAL_AMR_UTILITY_MIN_IMPROVE)
-    amr_utility_patience = int(_GLOBAL_AMR_UTILITY_PATIENCE)
-    amr_utility_min_remeshes = max(
-        6,
-        2 * (int(max_lmax) + 1),
-    )
     rmin_filter = _effective_filter_rmin(
         rmin_user=rmin,
         rmin_min_elems=rmin_min_elems,
         mesh=mesh,
+        target_lmax=max_lmax,
         context="dynamic",
     )
 
@@ -634,23 +575,13 @@ def run_topopt_h_adaptive(
         print(f"  Using effective filter radius rmin_eff={rmin_filter:.4f}")
     print(
         f"  [AMR CONTROL] paper-like triggers, "
-        f"coarsen_hysteresis={coarsen_hysteresis:.2f}, "
-        f"utility_patience={amr_utility_patience}"
+        f"coarsen_hysteresis={coarsen_hysteresis:.2f}"
     )
-    last_p_change_step: int | None = None
-    last_mesh_change_step: int | None = None
     remesh_count_by_penal: dict[float, int] = {}
-    utility_lock_announced: set[float] = set()
-    utility_low_gain_streak_by_penal: dict[float, int] = {}
     amr_trigger_counts = {
         "case_i_comp_stable": 0,
         "case_ii_max_interval": 0,
-        "case_iii_starvation_escape": 0,
     }
-    amr_utility_locks = 0
-    last_adapt_precomp: float | None = None
-    last_adapt_penal: float | None = None
-    velocity_ratio_hist: list[float] = []
     solve_time_hist: list[float] = []
     termination_reason = "max_steps"
     num_p_updates = 0
@@ -761,7 +692,6 @@ def run_topopt_h_adaptive(
         abs_l1_change = float(np.sum(rho_delta * elem_areas))
         density_change = float(np.max(rho_delta))
         density_change_vel = abs_l1_change / max(float(np.sum(elem_areas)), 1e-14)
-        velocity_ratio = density_change / move_limit
         rel_l1_diff_pct = (
             100.0
             * abs_l1_change
@@ -782,7 +712,6 @@ def run_topopt_h_adaptive(
         prev_compliance = compliance
         last_density_change = density_change
         last_rel_comp_change = rel_comp_change
-        velocity_ratio_hist.append(velocity_ratio)
         solve_time_hist.append(solve_time)
 
         # --- Logging ---
@@ -821,34 +750,25 @@ def run_topopt_h_adaptive(
         )
 
         # --- Convergence / p-continuation check ---
+        # For p-advancement: use area-weighted velocity (d_rho_vel) + compliance.
+        # Raw d_rho stays at the move limit on AMR meshes because every mesh
+        # change perturbs the field, but d_rho_vel (area-weighted mean) is
+        # robust to these perturbations and genuinely reflects design settling.
+        # For final convergence at penal_final: use raw d_rho against the same
+        # density_tol used by the uniform run.
         vel_converged = density_change_vel < velocity_tol
         comp_converged = rel_comp_change < adapt_comp_tol
-        recent_mesh_change = (
-            last_mesh_change_step is not None
-            and (step - last_mesh_change_step) < continuation_mesh_gap_steps
-        )
 
-        # For p-advancement: use compliance convergence only.
-        # Density velocity is unreliable during continuous AMR because every
-        # remesh perturbs the field, keeping velocity artificially high.
-        recent_p_change = (
-            last_p_change_step is not None
-            and (step - last_p_change_step) < post_penal_cooldown_steps
-        )
-        if comp_converged and step >= 12:
+        if comp_converged:
             if penal < penal_final:
-                if not recent_mesh_change and not recent_p_change:
+                if vel_converged:
                     penal = min(penal + penal_step, penal_final)
                     num_p_updates += 1
                     print(f"  [P-CONTINUATION] penal -> {penal:.1f}")
                     prev_compliance = None
-                    last_p_change_step = step
-                    last_adapt_precomp = None
-                    last_adapt_penal = None
-            elif vel_converged and density_change < d_rho_final_tol:
+            elif density_change < density_tol:
                 print(
-                    f"  [CONVERGED] d_rho_vel={density_change_vel:.5f} < {velocity_tol}"
-                    f", d_rho={density_change:.4f} < {d_rho_final_tol}"
+                    f"  [CONVERGED] d_rho={density_change:.4f} < {density_tol}"
                     f", dC={100 * rel_comp_change:.2f}% < {100 * adapt_comp_tol:.2f}%"
                 )
                 termination_reason = "converged"
@@ -859,81 +779,24 @@ def run_topopt_h_adaptive(
             break
 
         # --- Mesh adaptation ---
-        # Short post-remesh cooldown (all triggers suppressed).
-        if last_mesh_change_step is not None:
-            if step - last_mesh_change_step < post_adapt_cooldown_steps:
-                continue
-
         do_adapt, adapt_reason = should_adapt(
             step=step,
             last_adapt_step=last_adapt_step,
             rel_comp_change=rel_comp_change,
+            density_change=density_change,
             adapt_start_step=adapt_start_step,
             adapt_min_interval=adapt_min_interval,
             adapt_max_interval=adapt_max_interval,
             comp_tol=adapt_comp_tol,
-            hard_max_multiplier=hard_max_multiplier,
+            density_tol=density_tol,
         )
         if not do_adapt:
-            continue
-
-        # After a p-change, suppress only case_i (proactive/compliance-stable).
-        # Case_ii (max-interval) and case_iii (starvation escape) remain active
-        # so the mesh can refine between rapid p-continuation advances.
-        in_penal_cooldown = (
-            last_p_change_step is not None
-            and step - last_p_change_step < post_penal_cooldown_steps
-        )
-        if in_penal_cooldown and adapt_reason == "case_i_comp_stable":
             continue
 
         if adapt_reason in amr_trigger_counts:
             amr_trigger_counts[adapt_reason] += 1
 
-        # --- Utility lock (last-resort safeguard) ---
-        # Never prevents reaching target lmax at least once.
         penal_key = round(float(penal), 3)
-        remesh_count_this_penal = remesh_count_by_penal.get(penal_key, 0)
-        has_reached_target_lmax = max_refinement_level(mesh) >= max_lmax
-
-        improve_since_last_adapt = float("nan")
-        same_penal_as_last_adapt = (
-            last_adapt_penal is not None
-            and abs(float(last_adapt_penal) - float(penal)) < 1e-12
-            and last_adapt_precomp is not None
-        )
-        if same_penal_as_last_adapt:
-            improve_since_last_adapt = (
-                (float(last_adapt_precomp) - compliance)
-                / max(abs(float(last_adapt_precomp)), 1e-14)
-            )
-
-        if (
-            has_reached_target_lmax
-            and num_p_updates > 0
-            and same_penal_as_last_adapt
-            and np.isfinite(improve_since_last_adapt)
-        ):
-            low_gain_streak = utility_low_gain_streak_by_penal.get(penal_key, 0)
-            if (
-                remesh_count_this_penal >= amr_utility_min_remeshes
-                and improve_since_last_adapt < amr_utility_min_improve
-            ):
-                low_gain_streak += 1
-            else:
-                low_gain_streak = 0
-            utility_low_gain_streak_by_penal[penal_key] = low_gain_streak
-
-            if low_gain_streak >= amr_utility_patience:
-                if penal_key not in utility_lock_announced:
-                    utility_lock_announced.add(penal_key)
-                    amr_utility_locks += 1
-                    print(
-                        "  [AMR CONTROL] low remesh utility at "
-                        f"p={penal_key:.2f}; suppressing AMR at this penal."
-                    )
-                continue
-
         rel_comp_pct_txt = (
             "n/a"
             if not np.isfinite(rel_comp_change)
@@ -944,8 +807,6 @@ def run_topopt_h_adaptive(
             f"dC={rel_comp_pct_txt} | "
             f"d_rho={density_change:.4f} | d_rho_vel={density_change_vel:.4f}"
         )
-        last_adapt_precomp = compliance
-        last_adapt_penal = float(penal)
 
         # ==============================================================
         # Single-pass adaptation (Section 4, Fix #5)
@@ -963,20 +824,24 @@ def run_topopt_h_adaptive(
             elem_levels = element_refinement_levels(mesh)
             marked_refine = [e for e in marked_refine if int(elem_levels[e]) < max_lmax]
 
-        if save_debug_plots:
-            plot_adaptivity_marks(
-                mesh,
-                refine_indices=marked_refine,
-                coarsen_groups=marked_coarsen,
-                title=f"{problem_name} step {step}",
-                file_name=f"{prefix}_step_{step:02d}_marks.png",
-            )
-
         # Compatibility sweep: drop coarsen groups that violate 1-irregular
         marked_coarsen = filter_coarsen_groups_1_irregular(mesh, marked_coarsen)
         coarsen_set = {int(e) for grp in marked_coarsen for e in grp}
 
-        mesh_before = mesh.copy()
+        # Skip tiny case-i remeshes to avoid refine/coarsen ping-pong near the
+        # interface. Keep case-ii behavior unchanged.
+        if adapt_reason == "case_i_comp_stable":
+            actionable_marks = len(marked_refine) + len(coarsen_set)
+            min_marks = max(10, int(0.005 * mesh.num_elems))
+            if actionable_marks < min_marks:
+                print(
+                    "  [AMR SKIP] case_i tiny marks "
+                    f"({actionable_marks} < {min_marks})"
+                )
+                # Keep last_adapt_step unchanged so case_ii can still trigger
+                # if adaptation is repeatedly skipped by this case_i filter.
+                continue
+
         changed = False
 
         # ---- Apply coarsening ----
@@ -1034,16 +899,7 @@ def run_topopt_h_adaptive(
                 "rho": rho.copy(),
                 "elems": mesh.num_elems,
             }
-            if save_debug_plots:
-                plot_mesh_transition(
-                    mesh_before,
-                    mesh,
-                    operation="h-adapt",
-                    step=step,
-                    file_name=f"{prefix}_step_{step:02d}_mesh.png",
-                )
             last_adapt_step = step
-            last_mesh_change_step = step
             remesh_count_by_penal[penal_key] = remesh_count_by_penal.get(penal_key, 0) + 1
             prev_u_raw = None
             prev_mesh_nodes = None
@@ -1083,6 +939,25 @@ def run_topopt_h_adaptive(
     )
     p_final_reached = float(penal) >= float(penal_final) - 1e-12
 
+    # Include the final optimisation state in the events list so downstream
+    # reporting (and Eq. 10 evaluation) has a row at the actual final step,
+    # even when the last mesh change happened earlier.
+    if final_step_idx >= 0:
+        last_ev_step = int(amr_event_states[-1]["step"]) if amr_event_states else -1
+        if final_step_idx > last_ev_step:
+            amr_event_states.append(
+                {
+                    "step": final_step_idx,
+                    "lmax": actual_lmax,
+                    "lmax_paper": _paper_lmax(actual_lmax),
+                    "mesh": mesh.copy(),
+                    "rho": rho.copy(),
+                    "elems": mesh.num_elems,
+                    "dofs": final_dofs,
+                    "compliance": final_compliance,
+                }
+            )
+
     _write_amr_events(f"{prefix}_amr_events.csv", amr_event_states, d_pct_by_step=None)
     compliance_hist = [r["compliance"] for r in amr_rows]
     _write_controller_kpi(
@@ -1097,7 +972,6 @@ def run_topopt_h_adaptive(
             "amr_mesh_changes": int(sum(remesh_count_by_penal.values())),
             "amr_trigger_case_i": amr_trigger_counts["case_i_comp_stable"],
             "amr_trigger_case_ii": amr_trigger_counts["case_ii_max_interval"],
-            "amr_trigger_case_iii": amr_trigger_counts["case_iii_starvation_escape"],
             "mean_solve_time": (
                 f"{float(np.mean(np.asarray(solve_time_hist, dtype=float))):.6f}"
                 if solve_time_hist
@@ -1118,13 +992,8 @@ def run_topopt_h_adaptive(
             ),
             "final_dC_pct": f"{final_dC_pct:.6f}" if np.isfinite(final_dC_pct) else "",
             "remesh_counts_by_penal": remesh_counts_txt,
-            "hard_max_multiplier": hard_max_multiplier,
             "coarsen_hysteresis": coarsen_hysteresis,
             "rmin_filter_effective": f"{float(rmin_filter):.6f}",
-            "amr_utility_locks": amr_utility_locks,
-            "amr_utility_min_improve": f"{float(amr_utility_min_improve):.6f}",
-            "amr_utility_patience": amr_utility_patience,
-            "amr_utility_min_remeshes": amr_utility_min_remeshes,
         },
     )
     plot_amr_convergence_efficiency(
@@ -1142,26 +1011,6 @@ def run_topopt_h_adaptive(
 
     # -- AMR early / mid / final: 3 evenly-spaced picks (adaptation events + final) --
     fig6_pool = list(amr_event_states)
-    final_step = step_hist[-1] if step_hist else -1
-    if fig6_pool:
-        if final_step > fig6_pool[-1]["step"]:
-            fig6_pool.append({
-                "step": final_step,
-                "lmax": actual_lmax,
-                "lmax_paper": _paper_lmax(actual_lmax),
-                "mesh": mesh.copy(),
-                "rho": rho.copy(),
-                "elems": mesh.num_elems,
-            })
-    elif step_hist:
-        fig6_pool.append({
-            "step": final_step,
-            "lmax": actual_lmax,
-            "lmax_paper": _paper_lmax(actual_lmax),
-            "mesh": mesh.copy(),
-            "rho": rho.copy(),
-            "elems": mesh.num_elems,
-        })
 
     amr_names = ["amr_early", "amr_mid", "amr_final"]
     if fig6_pool:
@@ -1194,11 +1043,9 @@ def run_topopt_h_adaptive(
         "  AMR controller summary: "
         f"reason={termination_reason}, p_updates={num_p_updates}, "
         f"mesh_changes={int(sum(remesh_count_by_penal.values()))}, "
-        f"utility_locks={amr_utility_locks}, "
-        f"triggers(i/ii/iii)="
+        f"triggers(i/ii)="
         f"{amr_trigger_counts['case_i_comp_stable']}/"
-        f"{amr_trigger_counts['case_ii_max_interval']}/"
-        f"{amr_trigger_counts['case_iii_starvation_escape']}"
+        f"{amr_trigger_counts['case_ii_max_interval']}"
     )
     if linear_solver == "minres" and lin_total_calls > 0:
         med_it = int(np.median(np.asarray(lin_iter_hist, dtype=float)))
@@ -1218,275 +1065,6 @@ def run_topopt_h_adaptive(
         f"lmax={_paper_lmax(actual_lmax)} (internal={actual_lmax})"
     )
     return mesh, rho, actual_lmax, amr_event_states
-
-
-# ===================================================================
-# Static / Sequential AMR  (Costa & Alves / Stainko baseline)
-# ===================================================================
-
-def run_topopt_static_amr(
-    problem_name: str = _DEFAULT_PROBLEM_NAME,
-    converge_steps: int = 1000,
-    volfrac: float = 0.50,
-    penal: float = 3.0,
-    rmin: float = 0.04,
-    rmin_min_elems: float = 1.5,
-    density_tol: float = 0.01,
-    max_dofs: int = 500000,
-    rho_s: float = 0.50,
-    amr_band_scale: float = 1.0,
-    move_limit: float = 0.08,
-    max_lmax: int = 2,
-    num_key_figs: int = 0,
-    init_nex: int = 64,
-    init_ney: int = 32,
-    comp_tol: float = 1e-2,
-    linear_solver: str = "minres",
-    linear_rtol: float = 1e-8,
-    linear_maxiter: int = 4000,
-    linear_warm_start: bool = True,
-):
-    """
-    Sequential / static AMR baseline reproducing the approach of
-    Costa & Alves (2003) and Stainko (2006), as critiqued in Section 2
-    of Wang et al. (2010).
-
-    Procedure
-    ---------
-    For each refinement level 0 .. max_lmax (internal indexing):
-      1. Run topology optimisation to convergence on the *fixed* mesh.
-      2. Refine solid and near-solid elements (no derefinement).
-      3. Map densities to the new mesh and proceed.
-
-    The coarse-level design is never revisited after refinement, which
-    may confine the fine-level design to a suboptimal topology.
-    """
-    problem = _make_problem(problem_name)
-    mesh = generate_uniform_mesh(problem.L, problem.H, nex=init_nex, ney=init_ney)
-
-    E, nu = problem.get_material_props()
-    D = get_constitutive_matrix(E, nu)
-    rmin_filter = _effective_filter_rmin(
-        rmin_user=rmin,
-        rmin_min_elems=rmin_min_elems,
-        mesh=mesh,
-        context="static",
-    )
-
-    rho = np.full(mesh.num_elems, volfrac, dtype=float)
-    rho_min = 1e-3
-
-    prefix = f"results_{problem_name}_static"
-    _cleanup_previous_outputs(prefix)
-    amr_rows: list[dict] = []
-    key_states: list[dict] = []
-    global_step = 0
-    prev_u_raw: np.ndarray | None = None
-    prev_mesh_nodes = None
-    prev_mesh_elems = None
-    lin_total_calls = 0
-    lin_fallback_calls = 0
-    lin_iter_hist: list[int] = []
-    lin_res_hist: list[float] = []
-
-    _effective_fine_resolution(init_nex, init_ney, max_lmax)
-
-    print(
-        f"\n--- TO + Static h-Refinement ({problem_name}) --- "
-        f"volfrac={volfrac}, penal={penal}, rmin={rmin_filter}"
-    )
-
-    # --- Save initial mesh figure ---
-    plot_initial_mesh(
-        mesh,
-        title=(
-            f"{problem_name} static — initial mesh  "
-            f"({init_nex}x{init_ney} = {mesh.num_elems} elems)"
-        ),
-        file_name=f"{prefix}_initial_mesh.png",
-    )
-
-    rel_l1_diff_pct = 0.0  # initialise for logging
-    n_free = 0  # safe default if DOF cap triggers before first solve
-
-    for level in range(max_lmax + 1):
-        print(
-            f"\n=== Level {level} (paper lmax={_paper_lmax(level)}): "
-            f"elems={mesh.num_elems}, dofs={mesh.num_nodes * 2} ==="
-        )
-        prev_compliance: float | None = None
-
-        for local_step in range(converge_steps):
-            n_dof = mesh.num_nodes * 2
-            if n_dof > max_dofs:
-                print(f"  Step {global_step}: [STOP] DOFs > max_dofs")
-                break
-
-            fixed_dofs = problem.get_fixed_dofs(mesh)
-            load_fn = lambda nd, nodes: problem.get_loads(nd, nodes)
-            elem_scale = rho_min + (1.0 - rho_min) * np.maximum(rho, rho_min) ** penal
-
-            K, F, C_proj, K0_elems = assemble_global_system(
-                mesh.nodes, mesh.elems, D, problem.t, load_fn, fixed_dofs,
-                elem_stiffness_scale=elem_scale,
-            )
-            same_mesh = (
-                linear_warm_start
-                and prev_u_raw is not None
-                and prev_mesh_nodes is mesh.nodes
-                and prev_mesh_elems is mesh.elems
-            )
-            warm_start_u = prev_u_raw if same_mesh else None
-            u_raw, lin_info = solve_linear_system(
-                K,
-                F,
-                solver=linear_solver,
-                minres_rtol=linear_rtol,
-                minres_maxiter=linear_maxiter,
-                warm_start_u=warm_start_u,
-                return_info=True,
-            )
-            prev_u_raw = u_raw
-            prev_mesh_nodes = mesh.nodes
-            prev_mesh_elems = mesh.elems
-            u = C_proj @ u_raw if C_proj is not None else u_raw
-
-            if linear_solver == "minres":
-                lin_total_calls += 1
-                lin_fallback_calls += int(bool(lin_info.get("fallback_to_direct", False)))
-                lin_iter_hist.append(int(lin_info.get("iterations", 0)))
-                rr = float(lin_info.get("rel_residual", np.nan))
-                if np.isfinite(rr):
-                    lin_res_hist.append(rr)
-
-            n_free = count_free_unknowns(n_dof, fixed_dofs, C_proj)
-
-            elem_areas = element_areas(mesh)
-            ce = element_compliance_terms(
-                mesh.nodes, mesh.elems, u, D, problem.t, K0_elems=K0_elems
-            )
-            compliance = float(np.sum(elem_scale * ce))
-
-            dc = -penal * (1.0 - rho_min) * np.maximum(rho, rho_min) ** (penal - 1.0) * ce
-            dc = filter_sensitivities(mesh, rho, dc, rmin=rmin_filter, elem_areas=elem_areas)
-
-            rho_prev = rho.copy()
-            rho = oc_update(
-                rho, dc, areas=elem_areas, volfrac_target=volfrac,
-                move=move_limit, rho_min=rho_min,
-            )
-
-            density_change = float(np.max(np.abs(rho - rho_prev)))
-            rel_comp_change = (
-                np.inf if prev_compliance is None
-                else float(abs(compliance - prev_compliance) / max(abs(prev_compliance), 1e-14))
-            )
-            prev_compliance = compliance
-
-            lmax_now = max_refinement_level(mesh)
-            rel_l1_diff_pct = (
-                100.0 * float(np.sum(np.abs(rho - rho_prev) * elem_areas))
-                / max(float(np.sum(np.abs(rho_prev) * elem_areas)), 1e-14)
-            )
-            amr_rows.append({
-                "step": global_step,
-                "lmax": lmax_now,
-                "lmax_paper": _paper_lmax(lmax_now),
-                "elems": mesh.num_elems,
-                "dofs": n_free,
-                "compliance": compliance,
-            })
-
-            if local_step % 20 == 0 or density_change < density_tol:
-                print(
-                    f"  Step {global_step} (L{level}.{local_step}): "
-                    f"comp={compliance:.4e} | d_rho={density_change:.4f}"
-                )
-
-            global_step += 1
-
-            if (density_change < density_tol and rel_comp_change < comp_tol
-                    and local_step > 10):
-                print(f"  [CONVERGED on level {level}] d_rho={density_change:.4f}")
-                break
-
-        # Snapshot at end of this level
-        key_states.append({
-            "step": global_step - 1,
-            "lmax": max_refinement_level(mesh),
-            "lmax_paper": _paper_lmax(max_refinement_level(mesh)),
-            "mesh": mesh.copy(),
-            "rho": rho.copy(),
-            "rel_l1": rel_l1_diff_pct,
-            "elems": mesh.num_elems,
-            "dofs": n_free,
-        })
-
-        # Refine (no derefinement) for next level
-        if level < max_lmax:
-            centroids = element_centroids(mesh)
-            solid = rho >= rho_s
-            if np.any(solid):
-                tree = cKDTree(centroids[solid])
-                dist_to_solid = tree.query(centroids, k=1)[0]
-            else:
-                dist_to_solid = np.full(mesh.num_elems, np.inf)
-
-            r_amr = compute_r_amr(rmin=rmin_filter, amr_band_scale=amr_band_scale)
-            marked_refine = np.flatnonzero(
-                (rho >= rho_s) | (dist_to_solid <= r_amr)
-            ).tolist()
-
-            if marked_refine:
-                areas_before = element_areas(mesh)
-                mesh_r, src_r = refine_marked_elements(
-                    mesh, marked_refine, return_elem_sources=True,
-                )
-                if mesh_r.num_elems > mesh.num_elems:
-                    rho = map_field_by_sources(rho, src_r, source_weights=areas_before)
-                    rho = np.clip(rho, rho_min, 1.0)
-                    mesh = mesh_r
-                    prev_u_raw = None
-                    prev_mesh_nodes = None
-                    prev_mesh_elems = None
-                    print(f"  Refined -> elems={mesh.num_elems}, dofs={mesh.num_nodes * 2}")
-
-    # --- Post-processing ---
-    _write_amr_table(f"{prefix}_amr_table.csv", amr_rows)
-    if num_key_figs is not None and int(num_key_figs) > 0:
-        selected_states = _select_evenly_spaced(key_states, int(num_key_figs))
-    else:
-        selected_states = key_states
-    # Static mode intentionally keeps *_snapshot_*.png outputs; separate from
-    # compare-mode minimal output design.
-    for i, st in enumerate(selected_states, start=1):
-        plot_edge_density(
-            st["mesh"],
-            st["rho"],
-            title=(
-                f"{problem_name} static | step {st['step']} | "
-                f"lmax={int(st.get('lmax_paper', _paper_lmax(st['lmax'])))} | "
-                f"elems={st['elems']}"
-            ),
-            file_name=f"{prefix}_snapshot_{i:02d}.png",
-            rho_min=rho_min,
-        )
-
-    if linear_solver == "minres" and lin_total_calls > 0:
-        med_it = int(np.median(np.asarray(lin_iter_hist, dtype=float)))
-        med_rr = (
-            float(np.median(np.asarray(lin_res_hist, dtype=float)))
-            if lin_res_hist
-            else float("nan")
-        )
-        rr_txt = f"{med_rr:.2e}" if np.isfinite(med_rr) else "n/a"
-        print(
-            f"  Linear solver summary: minres calls={lin_total_calls}, "
-            f"fallbacks={lin_fallback_calls}, median_it={med_it}, "
-            f"median_relres={rr_txt}"
-        )
-    print(f"Saved outputs: {prefix}_snapshot_*.png, {prefix}_amr_table.csv")
-    return mesh, rho
 
 
 # ===================================================================
@@ -1665,7 +1243,7 @@ def run_topopt_uniform(
 
         # --- Convergence / p-continuation ---
         converged = density_change < density_tol and rel_comp_change < comp_tol
-        if converged and step >= 12:
+        if converged:
             if penal < penal_final:
                 penal = min(penal + penal_step, penal_final)
                 print(f"  [P-CONTINUATION] penal -> {penal:.1f}")
@@ -1885,7 +1463,7 @@ def run_compare(
     # 5. Compute per-event D and write single AMR events CSV (with D_pct_eq10)
     d_pct_by_step: dict[int, float] = {}
     if amr_event_states:
-        print(f"\n  Computing Eq. 10 for {len(amr_event_states)} adaptation events...")
+        print(f"\n  Computing Eq. 10 for {len(amr_event_states)} AMR states...")
         for ev in amr_event_states:
             ev_uni_mesh, ev_uni_rho = _refine_mesh_to_uniform(
                 ev["mesh"], ev["rho"], target_lmax=actual_lmax,
@@ -1955,11 +1533,10 @@ def _parse_args():
     )
     parser.add_argument(
         "--mode", type=str, default="compare",
-        choices=["static", "uniform", "compare"],
+        choices=["uniform", "compare"],
         help=(
             "Benchmark mode: 'compare' (dynamic AMR + uniform + D metric), "
-            "'uniform' (fine reference only), "
-            "'static' (sequential static-refinement baseline)."
+            "'uniform' (fine reference only)."
         ),
     )
     parser.add_argument("--max-steps", type=int, default=1000)
@@ -1977,7 +1554,13 @@ def _parse_args():
         help="Penalisation increment per continuation step",
     )
     parser.add_argument("--rmin", type=float, default=0.04)
-    parser.add_argument("--density-tol", type=float, default=0.01)
+    parser.add_argument(
+        "--density-tol", type=float, default=0.01,
+        help=(
+            "Max element-wise density-change tolerance used by uniform "
+            "convergence/p-continuation and AMR final convergence."
+        ),
+    )
     parser.add_argument("--max-dofs", type=int, default=500000)
     parser.add_argument(
         "--rho-s", type=float, default=0.50,
@@ -2001,22 +1584,11 @@ def _parse_args():
     )
     parser.add_argument("--adapt-comp-tol", type=float, default=1e-2)
     parser.add_argument(
-        "--amr-hard-max-multiplier", type=float, default=3.0,
-        help="Starvation escape multiplier for max-interval (CASE iii).",
-    )
-    parser.add_argument(
-        "--post-adapt-cooldown-steps", type=int, default=5,
-        help="Cooldown after each remesh before AMR can trigger again.",
-    )
-    parser.add_argument(
-        "--continuation-mesh-gap-steps", type=int, default=5,
-        help="Require this many steps since last remesh before p-continuation update.",
-    )
-    parser.add_argument(
         "--rmin-min-elems", type=float, default=1.5,
         help=(
-            "Minimum filter radius in coarse-element widths; effective "
-            "rmin=max(rmin, rmin_min_elems*h_min)."
+            "Minimum filter radius in finest-element widths; effective "
+            "rmin=max(rmin, rmin_min_elems*h_min_eff), where h_min_eff is "
+            "h_min/2^max_lmax for AMR runs and h_min for uniform runs."
         ),
     )
     parser.add_argument(
@@ -2027,17 +1599,11 @@ def _parse_args():
         ),
     )
     parser.add_argument(
-        "--velocity-tol", type=float, default=0.003,
+        "--velocity-tol-ratio", type=float, default=0.04,
         help=(
-            "Area-weighted mean density-change tolerance for final convergence. "
-            "Used together with d-rho-final-tol at the last penalty level."
-        ),
-    )
-    parser.add_argument(
-        "--d-rho-final-tol", type=float, default=0.02,
-        help=(
-            "Max element-wise density change for final convergence at penal_final. "
-            "Ensures design is crisp 0/1 before stopping."
+            "p-continuation velocity threshold as a fraction of move_limit. "
+            "velocity_tol = ratio * move_limit.  Default 0.04 with move_limit "
+            "0.08 gives velocity_tol=0.0032."
         ),
     )
     parser.add_argument("--move-limit", type=float, default=0.08)
@@ -2067,11 +1633,6 @@ def _parse_args():
             "Paper-style lmax is internal+1; default 2 corresponds to paper lmax=3."
         ),
     )
-    parser.add_argument(
-        "--num-key-figs", type=int, default=0,
-        help="Cap for snapshot count. 0 = save all lmax-milestone snapshots.",
-    )
-    parser.add_argument("--save-debug-plots", action="store_true")
     parser.add_argument("--init-nex", type=int, default=64)
     parser.add_argument("--init-ney", type=int, default=32)
     return parser.parse_args()
@@ -2094,8 +1655,7 @@ def main():
         rmin=args.rmin,
         rmin_min_elems=args.rmin_min_elems,
         density_tol=args.density_tol,
-        velocity_tol=args.velocity_tol,
-        d_rho_final_tol=args.d_rho_final_tol,
+        velocity_tol_ratio=args.velocity_tol_ratio,
         max_dofs=args.max_dofs,
         rho_s=args.rho_s,
         amr_band_scale=args.amr_band_scale,
@@ -2104,16 +1664,12 @@ def main():
         adapt_min_interval=args.adapt_min_interval,
         adapt_max_interval=args.adapt_max_interval,
         adapt_comp_tol=args.adapt_comp_tol,
-        hard_max_multiplier=args.amr_hard_max_multiplier,
-        post_adapt_cooldown_steps=args.post_adapt_cooldown_steps,
-        continuation_mesh_gap_steps=args.continuation_mesh_gap_steps,
         move_limit=args.move_limit,
         linear_solver=args.linear_solver,
         linear_rtol=args.linear_rtol,
         linear_maxiter=args.linear_maxiter,
         linear_warm_start=not args.no_linear_warm_start,
         max_lmax=args.max_lmax,
-        save_debug_plots=args.save_debug_plots,
         init_nex=args.init_nex,
         init_ney=args.init_ney,
     )
@@ -2137,30 +1693,7 @@ def main():
     )
 
     for pname in problems:
-        if args.mode == "static":
-            run_topopt_static_amr(
-                problem_name=pname,
-                converge_steps=args.max_steps,
-                volfrac=args.volfrac,
-                penal=args.penal_final,
-                rmin=args.rmin,
-                rmin_min_elems=args.rmin_min_elems,
-                density_tol=args.density_tol,
-                max_dofs=args.max_dofs,
-                rho_s=args.rho_s,
-                amr_band_scale=args.amr_band_scale,
-                move_limit=args.move_limit,
-                max_lmax=args.max_lmax,
-                num_key_figs=args.num_key_figs,
-                init_nex=args.init_nex,
-                init_ney=args.init_ney,
-                comp_tol=args.adapt_comp_tol,
-                linear_solver=args.linear_solver,
-                linear_rtol=args.linear_rtol,
-                linear_maxiter=args.linear_maxiter,
-                linear_warm_start=not args.no_linear_warm_start,
-            )
-        elif args.mode == "uniform":
+        if args.mode == "uniform":
             run_topopt_uniform(
                 problem_name=pname,
                 max_dofs=args.max_dofs,

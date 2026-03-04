@@ -3,143 +3,11 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.collections import PolyCollection
 from matplotlib.colors import LogNorm
-import math
 
 
 def _mesh_polygons(mesh) -> list[np.ndarray]:
     nodes = mesh.nodes
     return [nodes[el] for el in mesh.elems]
-
-
-def _plot_wire_mesh(ax, mesh, title: str):
-    polys = _mesh_polygons(mesh)
-    coll = PolyCollection(
-        polys,
-        facecolors="none",
-        edgecolors="black",
-        linewidths=0.35,
-    )
-    ax.add_collection(coll)
-    ax.autoscale()
-    ax.set_aspect("equal")
-    ax.set_title(title)
-    ax.set_xlabel("X")
-    ax.set_ylabel("Y")
-
-
-def plot_adaptivity_marks(
-    mesh,
-    refine_indices=None,
-    coarsen_groups=None,
-    title: str = "Adaptivity Marks",
-    file_name=None,
-):
-    """
-    Plot mesh and highlight marked regions:
-    - refine elements in orange
-    - coarsen-group elements in cyan
-    """
-    refine_set = set(int(e) for e in (refine_indices or []))
-    coarsen_set = set()
-    if coarsen_groups:
-        for grp in coarsen_groups:
-            for e in grp:
-                coarsen_set.add(int(e))
-
-    polys = _mesh_polygons(mesh)
-    _, ax = plt.subplots(figsize=(8.5, 3.8))
-    base = PolyCollection(
-        polys,
-        facecolors="white",
-        edgecolors="0.65",
-        linewidths=0.25,
-    )
-    ax.add_collection(base)
-
-    if coarsen_set:
-        coarsen_polys = [polys[e] for e in sorted(coarsen_set) if 0 <= e < len(polys)]
-        if coarsen_polys:
-            coll_c = PolyCollection(
-                coarsen_polys,
-                facecolors="#42c6f5",
-                edgecolors="#0088b5",
-                linewidths=0.35,
-                alpha=0.7,
-            )
-            ax.add_collection(coll_c)
-
-    if refine_set:
-        refine_polys = [polys[e] for e in sorted(refine_set) if 0 <= e < len(polys)]
-        if refine_polys:
-            coll_r = PolyCollection(
-                refine_polys,
-                facecolors="#ff9f43",
-                edgecolors="#d35400",
-                linewidths=0.35,
-                alpha=0.75,
-            )
-            ax.add_collection(coll_r)
-
-    ax.autoscale()
-    ax.set_aspect("equal")
-    ax.set_title(
-        f"{title} | refine={len(refine_set)}, coarsen={len(coarsen_set)}",
-        fontsize=10,
-    )
-    ax.set_xlabel("x")
-    ax.set_ylabel("y")
-    ax.tick_params(labelsize=8)
-
-    if file_name:
-        plt.savefig(file_name, dpi=170, bbox_inches="tight")
-        plt.close()
-    else:
-        plt.show()
-
-
-def plot_density_design(
-    mesh,
-    density,
-    iteration: int | None = None,
-    title: str | None = None,
-    file_name=None,
-    threshold: float | None = None,
-    cmap: str = "gray_r",
-):
-    """
-    Plot element density field for topology optimization.
-    """
-    polys = _mesh_polygons(mesh)
-    rho = np.asarray(density, dtype=float)
-    rho = np.clip(rho, 0.0, 1.0)
-    if threshold is not None:
-        rho = (rho >= threshold).astype(float)
-
-    _, ax = plt.subplots(figsize=(8, 3.5))
-    coll = PolyCollection(
-        polys,
-        array=rho,
-        cmap=cmap,
-        edgecolors="none",
-        linewidths=0.0,
-    )
-    coll.set_clim(0.0, 1.0)
-    ax.add_collection(coll)
-    ax.autoscale()
-    ax.set_aspect("equal")
-    ax.set_axis_off()
-
-    if title is None and iteration is not None:
-        title = f"Iteration {iteration}"
-    if title is not None:
-        ax.set_title(title, fontsize=11)
-
-    if file_name:
-        plt.savefig(file_name, dpi=180, bbox_inches="tight", pad_inches=0.02)
-        plt.close()
-    else:
-        plt.show()
-
 
 def plot_initial_mesh(
     mesh,
@@ -244,34 +112,6 @@ def plot_amr_convergence_efficiency(
 
     if file_name:
         plt.savefig(file_name, dpi=180, bbox_inches="tight")
-        plt.close()
-    else:
-        plt.show()
-
-
-def plot_mesh_transition(
-    mesh_before,
-    mesh_after,
-    operation: str,
-    step: int,
-    file_name=None,
-):
-    """Show mesh topology before/after one adaptivity operation."""
-    fig, axes = plt.subplots(1, 2, figsize=(14, 4.5))
-    _plot_wire_mesh(
-        axes[0],
-        mesh_before,
-        title=f"Before {operation} (step {step})\nElems={mesh_before.num_elems}, DOFs={mesh_before.num_nodes * 2}",
-    )
-    _plot_wire_mesh(
-        axes[1],
-        mesh_after,
-        title=f"After {operation} (step {step})\nElems={mesh_after.num_elems}, DOFs={mesh_after.num_nodes * 2}",
-    )
-    fig.tight_layout()
-
-    if file_name:
-        plt.savefig(file_name, dpi=150, bbox_inches="tight")
         plt.close()
     else:
         plt.show()

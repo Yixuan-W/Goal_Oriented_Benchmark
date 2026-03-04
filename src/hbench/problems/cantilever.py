@@ -2,7 +2,7 @@
 
 Matches Test 1 from Wang, de Sturler & Paulino (2010):
   - 2:1 aspect-ratio domain, fixed left edge, concentrated downward load
-    at midpoint of right edge.
+    at the bottom-right corner.
   - Default volume fraction: 50%.
 """
 import numpy as np
@@ -17,7 +17,7 @@ class CantileverProblem:
     --------
     Domain [0, L] x [-H/2, H/2]  with  L/H = 2 (paper default).
     Fixed (clamped) at x = 0.
-    Concentrated downward unit load at (L, 0).
+    Concentrated downward unit load at (L, -H/2).
     """
     NAME = "cantilever"
 
@@ -51,15 +51,16 @@ class CantileverProblem:
     # ------------------------------------------------------------------
 
     def get_loads(self, n_dof, nodes):
-        """Concentrated downward load at midpoint of right edge (x=L, y=0)."""
+        """Concentrated downward load at bottom-right corner (x=L, y=-H/2)."""
         F = np.zeros(n_dof)
         right_nodes = find_boundary_nodes(nodes, on_right_boundary(self.L, self.H))
         if len(right_nodes) == 0:
             return F
 
-        # Node closest to (L, 0)
+        # Node closest to (L, -H/2)
         ys = nodes[right_nodes, 1]
-        idx = int(np.argmin(np.abs(ys)))
+        target_y = -0.5 * self.H
+        idx = int(np.argmin(np.abs(ys - target_y)))
         n_load = int(right_nodes[idx])
         F[2 * n_load + 1] = -self.P
         return F
@@ -80,6 +81,6 @@ class CantileverProblem:
             ],
             "pin_supports": [],
             "loads": [
-                {"x": self.L, "y": 0.0, "dx": 0, "dy": -1, "label": "P"},
+                {"x": self.L, "y": -0.5 * self.H, "dx": 0, "dy": -1, "label": "P"},
             ],
         }

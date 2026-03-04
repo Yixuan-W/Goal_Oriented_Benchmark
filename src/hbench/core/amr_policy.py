@@ -79,38 +79,34 @@ def should_adapt(
     step: int,
     last_adapt_step: int,
     rel_comp_change: float,
+    density_change: float,
     adapt_start_step: int,
     adapt_min_interval: int,
     adapt_max_interval: int,
     comp_tol: float,
-    hard_max_multiplier: float = 3.0,
+    density_tol: float,
 ) -> tuple[bool, str]:
     """Paper-like trigger logic (Section 4, Wang et al. 2010).
 
-    CASE (i): compliance stabilised and min-interval reached.
+    CASE (i): near-local-minimum state (compliance and density-change stable)
+    and min-interval reached.
     CASE (ii): max-interval reached (unconditional, per paper).
-    CASE (iii): starvation escape — hard upper bound on adaptation gap.
     """
     if step < adapt_start_step:
         return False, ""
 
     since_last = step - last_adapt_step
-    hard_max_multiplier = max(float(hard_max_multiplier), 1.0)
 
-    # CASE (iii): starvation escape.
-    hard_max_interval = max(
-        int(round(adapt_max_interval * hard_max_multiplier)),
-        adapt_min_interval,
-    )
-    if since_last >= hard_max_interval:
-        return True, "case_iii_starvation_escape"
+    # CASE (i): near local minimum + min-interval.
+    if (
+        since_last >= adapt_min_interval
+        and rel_comp_change < comp_tol
+        and density_change < density_tol
+    ):
+        return True, "case_i_comp_stable"
 
-    # CASE (ii): max-interval reached (unconditional, per paper).
+    # CASE (ii): max-interval reached (fallback, per paper).
     if since_last >= adapt_max_interval:
         return True, "case_ii_max_interval"
-
-    # CASE (i): compliance stable + min-interval (per paper).
-    if since_last >= adapt_min_interval and rel_comp_change < comp_tol:
-        return True, "case_i_comp_stable"
 
     return False, ""
