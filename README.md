@@ -1,73 +1,97 @@
 # Goal-Oriented Mesh Adaptivity Benchmark
 
-This repository contains a Python benchmark for reproducing and auditing the
-article examples from Bruggi and Verani, *A fully adaptive topology optimization
-algorithm with goal-oriented error control*.
+This repository contains a reproducible Python benchmark for the article
+examples in Bruggi and Verani's ATOPT paper:
 
-The benchmark implements a density-based topology optimization workflow with
+> Matteo Bruggi and Marco Verani, "A fully adaptive topology optimization
+> algorithm with goal-oriented error control," *Computers and Structures*,
+> 89 (2011), 1481-1493. DOI: `10.1016/j.compstruc.2011.05.003`.
+
+The code implements a density-based topology optimization workflow with
 triangular finite elements, MMA optimization, sensitivity filtering, Dörfler
-bulk marking, newest-vertex bisection refinement, and density-driven coarsening.
-Its purpose is reproducible comparison against the paper's four published
-examples, not a general-purpose topology optimization package.
+bulk marking, newest-vertex bisection (NVB) refinement, and density-driven
+coarsening. The purpose is to reproduce, audit, and compare against the four
+published article examples. It is a research benchmark, not a general-purpose
+topology optimization package.
 
-The final sensitivity-study and audit summary is included as
+The detailed sensitivity-study and audit summary is included as
 `Goal_Oriented_Sensitivity_Flow.pdf`.
 
-## What This Benchmark Does
+## What The Benchmark Does
 
-The active benchmark lives under `src/atopt/` and is driven by
-`scripts/main_benchmark.py`. A single adaptive optimization run proceeds as:
+For each article example, the benchmark runs:
 
-1. Optimize element-wise densities on a conforming triangular mesh.
-2. Estimate the compliance indicator `gC,T` and density-jump/geometric
-   indicator `gq,T`.
-3. Mark elements for refinement using Dörfler-style bulk marking.
-4. Refine marked regions by hierarchical reference-edge bisection and transfer
-   the density field to the refined mesh.
-5. Coarsen eligible void sibling pairs selected by the density-floor indicator.
-6. Stop when the projected-design difference `Dk` falls below the ATOPT
-   threshold, the inner optimizer fails to converge, the mesh update reaches a
-   fixed point, or `max_adaptive_loops` is reached.
+1. **ATOPT adaptive optimization** using both the compliance indicator `gC,T`
+   and the density-jump/geometric indicator `gq,T`.
+2. **`gq`-only adaptive ablation**, which refines only from the geometric
+   density-jump indicator.
+3. **Fixed-grid baselines**, unless skipped with `--skip-fixed-for`.
 
-The code also runs a `gq`-only adaptive ablation and optional fixed-grid
-baselines for comparison.
+A single adaptive loop follows this sequence:
+
+1. Solve the topology optimization problem on the current triangular mesh.
+2. Estimate the compliance error indicator `gC,T` and density-jump indicator
+   `gq,T`.
+3. Mark elements for refinement with Dörfler-style bulk marking.
+4. Refine marked regions using conforming newest-vertex bisection.
+5. Transfer densities from the old mesh to the refined mesh.
+6. Coarsen eligible void sibling pairs using the density-floor indicator.
+7. Stop if the projected design change `Dk` is below the adaptive tolerance,
+   if the inner optimizer does not converge, if the mesh update is unchanged,
+   or if the adaptive-loop cap is reached.
+
+The benchmark also stores the paper's published mesh sequences and Table 1
+values for direct comparison.
 
 ## Repository Layout
 
-- `src/atopt/` - benchmark implementation
-- `src/atopt/problems/` - the four article problem definitions
-- `scripts/main_benchmark.py` - command-line runner
-- `Goal_Oriented_Sensitivity_Flow.pdf` - final sensitivity-study and audit
-  summary
+```text
+.
+├── README.md
+├── Goal_Oriented_Sensitivity_Flow.pdf
+├── pyproject.toml
+├── scripts/
+│   └── main_benchmark.py
+└── src/
+    └── atopt/
+        ├── benchmark.py
+        ├── constitutive.py
+        ├── estimators.py
+        ├── fem.py
+        ├── filtering.py
+        ├── linear_solver.py
+        ├── marking.py
+        ├── mesh.py
+        ├── optimizer.py
+        ├── plotting.py
+        └── problems/
+            ├── example_1.py
+            ├── example_2.py
+            ├── example_3.py
+            └── example_4.py
+```
 
-Reusable numerical components live directly under `src/atopt/`:
-
-- `constitutive.py` - plane-stress material law and CST stiffness
-- `fem.py` - finite element assembly and state solve
-- `filtering.py` - sensitivity filtering
-- `linear_solver.py` - sparse direct solver and optional MINRES path
-- `marking.py` - Dörfler refinement and coarsening marks
-- `mesh.py` - triangular mesh generation, NVB refinement, and coarsening
-- `optimizer.py` - single-constraint MMA update
-- `plotting.py` - benchmark figures
-- `benchmark.py` - benchmark driver, reporting, and adaptive loop
-
-Generated outputs are written to `outputs/` by default and are ignored by git.
+Generated benchmark outputs are written to `outputs/` by default and are
+ignored by git.
 
 ## Installation
 
-Create a Python 3.10+ environment, then install the package in editable mode:
+Use Python 3.10 or newer.
 
 ```bash
 python -m pip install -U pip setuptools wheel
 python -m pip install -e .
 ```
 
-Dependencies are NumPy, SciPy, and Matplotlib.
+Dependencies are declared in `pyproject.toml`:
+
+- NumPy
+- SciPy
+- Matplotlib
 
 ## Quick Start
 
-Run one example:
+Run Example 1 with the default settings:
 
 ```bash
 python -u scripts/main_benchmark.py --problem example_1
@@ -79,53 +103,236 @@ Run all four article examples:
 python -u scripts/main_benchmark.py --problem article_examples
 ```
 
-For faster adaptive-only diagnostic runs, skip fixed-grid baselines:
+Run all four article examples into a named folder:
 
 ```bash
 python -u scripts/main_benchmark.py \
   --problem article_examples \
+  --output-dir outputs/full_article_run
+```
+
+Run adaptive branches only, skipping fixed-grid baselines to save time:
+
+```bash
+python -u scripts/main_benchmark.py \
+  --problem article_examples \
+  --output-dir outputs/adaptive_only \
   --skip-fixed-for example_1 example_2 example_3 example_4
 ```
 
-Single-example output defaults to `outputs/<problem>/`. Batch output defaults
-to `outputs/`, with one subdirectory per example plus combined summary CSVs.
+Run a tiny smoke test that writes outside the repository:
+
+```bash
+PYTHONPATH=src python -u scripts/main_benchmark.py \
+  --problem example_1 \
+  --output-dir /tmp/atopt_smoke_example_1 \
+  --max-adaptive-loops 1 \
+  --max-opt-iters 1 \
+  --skip-fixed-for example_1
+```
 
 ## Supported Problems
 
-- `example_1` - square cantilever
-- `example_2` - `1.5 x 1` cantilever
-- `example_3` - L-shaped domain
-- `example_4` - `3 x 1` cantilever
-- `article_examples` - all four examples in sequence
+| CLI name | Geometry | Volume fraction | Filter radius | Initial mesh | Paper adaptive sequence |
+|---|---:|---:|---:|---:|---:|
+| `example_1` | `1 x 1` cantilever | `0.6` | `1/16` | `128` elems | `128 -> 438 -> 1722 -> 4880` |
+| `example_2` | `1.5 x 1` cantilever | `0.6` | `1/16` | `192` elems | `192 -> 716 -> 2108 -> 6760` |
+| `example_3` | `2.5 x 2.5` L-shape | `0.5` | `1/16` | `512` elems | `512 -> 1620 -> 5903 -> 15667` |
+| `example_4` | `3 x 1` cantilever | `0.5` | `1/25` | `384` elems | `384 -> 1426 -> 5036 -> 13404` |
 
-Problem geometry, loads, volume fraction, filter radius, and initial/fixed mesh
-choices are stored in the problem modules rather than the CLI.
+Use `--problem article_examples` to run all four examples in sequence.
 
-## Article-Aligned Defaults
+Geometry, loads, supports, volume fractions, filter radii, initial meshes, and
+fixed-grid reference meshes are defined in `src/atopt/problems/`.
+
+## Important Defaults
 
 The current mainline is the cleaned paper-aligned baseline used after the
-sensitivity study. Important defaults are:
+sensitivity study.
 
-- Initial density is full material, `rho = 1`, on the first adaptive loop.
-- Later loops restart from the projected density found on the previous mesh.
-- SIMP penalty is `p = 3`; density floor is `rho_min = 1e-3`.
-- ATOPT marking parameters are `Hr0 = 0.7`, `Hr1 = 0.7`, `Hr2 = 0.15`, and
-  `Hc = 1.0`.
-- MMA uses `asyinit = 0.5`, `asyincr = 1.2`, `asydecr = 0.7`, `albefa = 0.1`,
-  regularization `1e-5`, move bound `0.25`, and dual bisection cap `80`.
-- Inner optimizer stops at max density change `< 1e-2`, with
-  `max_opt_iters = 300` as a diagnostic safety cap.
-- Outer adaptivity stops at `Dk < 5e-2`, only when the inner optimizer has
-  converged.
-- `max_adaptive_loops = 8`.
-- The direct sparse linear solver is the default. MINRES with IC(0)
-  preconditioning is available via `--linear-solver minres`.
+### Optimization
 
-Adaptive refinement/coarsening only proceeds from converged inner optimization
-loops. Nonconverged loops are recorded and stop the adaptive branch rather than
-driving a new mesh from an invalid design state.
+- SIMP penalty: `p = 3`
+- Density floor: `rho_min = 1e-3`
+- Initial density: `rho = 1`
+- Optimizer: single-constraint MMA
+- MMA asymptotes: `asyinit = 0.5`, `asyincr = 1.2`, `asydecr = 0.7`
+- MMA move bound: `0.25`
+- MMA regularization: `1e-5`
+- Inner optimizer tolerance: max density change `< 1e-2`
+- Inner optimizer cap: `max_opt_iters = 300`
 
-## Implementation Choices
+### Adaptivity
+
+- Refinement mark parameters: `Hr0 = 0.7`, `Hr1 = 0.7`, `Hr2 = 0.15`
+- Coarsening mark parameter: `Hc = 1.0`
+- Adaptive stop tolerance: `Dk < 5e-2`
+- Adaptive-loop cap: `max_adaptive_loops = 8`
+- Refinement: conforming newest-vertex bisection
+- Coarsening: sibling-pair coarsening for density-floor regions
+
+### Linear Solver
+
+- Default: sparse direct solve
+- Optional: MINRES with incomplete-Cholesky-style preconditioning
+
+```bash
+python -u scripts/main_benchmark.py \
+  --problem example_4 \
+  --linear-solver minres
+```
+
+### Load Convention
+
+The geometric load patches and traction resultants remain as printed in the
+paper, including `l = 1/8` for the short load patches. Earlier load-support
+calibration experiments are documented in the audit PDF but are not part of the
+active benchmark path.
+
+## Output Folder Structure
+
+For a single example:
+
+```text
+outputs/example_1/
+├── summary.csv
+├── timing.csv
+├── adaptive_iteration_history.csv
+├── gq_only_iteration_history.csv
+├── fixed_iteration_history.csv
+├── problem_setup.png
+├── adaptive_sequence.png
+├── adaptive_final_mesh.png
+├── compliance_history.png
+└── adaptive_vs_gq_only_vs_fixed.png
+```
+
+For `article_examples`, the root output folder contains one subfolder per
+example plus combined summary files:
+
+```text
+outputs/
+├── example_1/
+├── example_2/
+├── example_3/
+├── example_4/
+├── table1_combined.csv
+└── timing_combined.csv
+```
+
+## How To Read The Outputs
+
+### `summary.csv`
+
+This is the first file to open. It contains one adaptive row and one or more
+fixed-grid rows for the example. Important columns:
+
+- `grid` - `Adaptive` or `Fixed`
+- `elements_display` - initial/final element-count display for this run
+- `paper_elements_display` - corresponding published paper element count
+- `initial_elements`, `final_elements` - run element counts
+- `paper_initial_elements`, `paper_final_elements` - paper reference counts
+- `final_elements_delta_to_paper` - signed difference from paper final count
+- `iterations` - optimizer iterations counted up to the report loop
+- `optimizer_converged` - whether the reported optimization loop converged
+- `final_max_density_change` - final inner-loop density-change metric
+- `compliance` - final compliance for the reported row
+- `gC`, `paper_gC`, `gC_ratio_to_paper` - compliance-error indicator comparison
+- `gq`, `paper_gq`, `gq_ratio_to_paper` - density-jump indicator comparison
+- `cost_index`, `paper_cost_index`, `cost_index_ratio_to_paper` - cost index
+  comparison
+
+For adaptive runs, `summary.csv` reports the paper-comparison horizon when the
+paper published a finite adaptive sequence, even if the internal history
+contains later diagnostic loops.
+
+### `table1_combined.csv`
+
+Produced only by `--problem article_examples`. It stacks the `summary.csv` rows
+from all four examples and is the easiest file for paper Table 1 comparison.
+
+### `adaptive_iteration_history.csv`
+
+This file contains every optimizer iteration of the ATOPT branch. Most rows are
+plain inner-optimizer rows; the terminal row of each outer adaptive loop is
+decorated with loop-level quantities:
+
+- `gC`
+- `gq`
+- `Dk`
+- `cost_index_increment`
+- `cost_index_total`
+- `paper_target_elements`
+- `elements_delta_to_paper`
+- `optimizer_converged`
+- `optimizer_status`
+
+Use this file when debugging convergence, late-loop behavior, or compliance
+history.
+
+### `gq_only_iteration_history.csv`
+
+Same layout as `adaptive_iteration_history.csv`, but for the geometric
+`gq`-only adaptive ablation.
+
+### `fixed_iteration_history.csv`
+
+Fixed-grid optimizer histories. This file is absent or empty for examples
+passed to `--skip-fixed-for`.
+
+### Figures
+
+- `problem_setup.png` - domain, supports, load, and labelled dimensions
+- `adaptive_sequence.png` - paper-style adaptive design sequence
+- `adaptive_final_mesh.png` - reported ATOPT mesh/design
+- `compliance_history.png` - compliance versus optimizer iteration
+- `adaptive_vs_gq_only_vs_fixed.png` - side-by-side comparison of ATOPT,
+  `gq`-only, and fixed-grid results when fixed baselines are present
+
+## Common Commands
+
+Run Example 4 only:
+
+```bash
+python -u scripts/main_benchmark.py \
+  --problem example_4 \
+  --output-dir outputs/example_4_default
+```
+
+Run all article examples and skip fixed baselines:
+
+```bash
+python -u scripts/main_benchmark.py \
+  --problem article_examples \
+  --output-dir outputs/article_adaptive_only \
+  --skip-fixed-for example_1 example_2 example_3 example_4
+```
+
+Change the adaptive-loop cap:
+
+```bash
+python -u scripts/main_benchmark.py \
+  --problem example_4 \
+  --max-adaptive-loops 4
+```
+
+Change the inner optimizer cap:
+
+```bash
+python -u scripts/main_benchmark.py \
+  --problem example_4 \
+  --max-opt-iters 600
+```
+
+Override the global filter radius:
+
+```bash
+python -u scripts/main_benchmark.py \
+  --problem example_4 \
+  --filter-radius 0.04
+```
+
+## Implementation Notes
 
 Several details are deliberate because the paper leaves parts of the numerical
 backend under-specified:
@@ -145,72 +352,20 @@ backend under-specified:
 - The sensitivity filter follows the paper's centroid-to-centroid distance
   description. On coarse meshes where the filter radius is shorter than
   neighboring centroid distances, the filter correctly becomes inactive.
-- The geometric load patches and traction resultants remain as printed in the
-  paper, including `l = 1/8` for the short load patches.
 - Rejected diagnostic variants from the audit history are not present in the
-  active code path. This includes load calibration, square-root marking,
-  extra step-7 refinement, cross-cell seeds, and closure-patch refinement.
+  active code path. This includes load calibration, square-root marking, extra
+  step-7 refinement, cross-cell seeds, and closure-patch refinement.
 
-The remaining differences from the published mesh sequences are documented in
+The remaining differences from the published mesh sequences are discussed in
 `Goal_Oriented_Sensitivity_Flow.pdf` as paper-side under-specification of the
 internal `REFINE` realization.
 
-## Paper Reference Data
-
-Paper reference data is stored with each example:
-
-- published adaptive mesh sequence
-- Table 1 comparison values
-- fixed-grid reference settings where applicable
-
-`summary.csv` exports benchmark rows side by side with the paper references.
-`table1_combined.csv` stacks the four example summaries when
-`article_examples` is run.
-
-## Outputs
-
-Each per-example run writes five CSVs and five figures:
-
-- `summary.csv` - adaptive and fixed rows with paper references
-- `timing.csv` - per-phase wall-clock timing
-- `adaptive_iteration_history.csv` - every optimizer iteration of the ATOPT
-  branch, with loop-level aggregates on terminal rows
-- `gq_only_iteration_history.csv` - same layout for the `gq`-only adaptive
-  branch
-- `fixed_iteration_history.csv` - per-iteration history for fixed-grid
-  baselines
-- `problem_setup.png` - domain, supports, load, and dimensions
-- `adaptive_sequence.png` - paper-style adaptive-loop sequence
-- `adaptive_final_mesh.png` - final ATOPT mesh at the paper-horizon report loop
-- `compliance_history.png` - compliance versus optimizer iteration
-- `adaptive_vs_gq_only_vs_fixed.png` - ATOPT versus `gq`-only and fixed-grid
-  comparison when fixed baselines are present
-
-Batch runs additionally write:
-
-- `table1_combined.csv`
-- `timing_combined.csv`
-
-Stale outputs from older revisions are purged at the start of a run so old CSVs
-or figures cannot shadow the current output contract.
-
 ## Verification
 
-Useful checks before running or publishing:
+Run these checks before modifying or publishing the benchmark:
 
 ```bash
 python -m compileall -q src scripts
 PYTHONPATH=src python -c "from atopt import run_benchmark; print('imports ok')"
 PYTHONPATH=src python scripts/main_benchmark.py --help
-```
-
-A minimal smoke run that avoids writing into the repository:
-
-```bash
-PYTHONPATH=src python -u scripts/main_benchmark.py \
-  --problem example_1 \
-  --output-dir /tmp/atopt_smoke_example_1 \
-  --max-adaptive-loops 1 \
-  --max-opt-iters 1 \
-  --skip-fixed-for example_1
 ```
