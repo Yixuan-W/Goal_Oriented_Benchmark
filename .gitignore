@@ -20,6 +20,14 @@ dist/
 build/
 *.egg-info/
 
+# Runtime outputs
+outputs/
+logs/
+batch_scripts/
+*.log
+
 # Figures
 *.png
 *.pdf
+!Goal_Oriented_Sensitivity_Flow.pdf
+*.tex

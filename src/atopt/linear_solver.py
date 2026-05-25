@@ -1,4 +1,4 @@
-"""Linear system solver with diagonal rescaling (Section 5, Wang et al. 2010).
+"""Linear system solver with diagonal rescaling for SIMP stiffness matrices.
 
 Supports:
   - direct sparse solve (`spsolve`)
@@ -16,8 +16,8 @@ import numpy as np
 def _coerce_solver_inputs(K, F):
     """Force NumPy/SciPy-owned buffers for sparse solve inputs.
 
-    This prevents SciPy iterative/direct solvers from touching backend-specific
-    array types (e.g., JAX device arrays) that may leak into sparse buffers.
+    This prevents SciPy iterative/direct solvers from touching foreign array
+    backends that may leak into sparse buffers.
     """
     A_csc = sparse.csc_matrix(K)
     data = np.asarray(A_csc.data, dtype=float)
@@ -122,12 +122,6 @@ def _ic0_inverse_operator(A):
     raise RuntimeError(f"IC(0) preconditioner build failed: {last_err}")
 
 
-def _relative_residual(A, x, b):
-    r = np.asarray(A @ x - b, dtype=float).ravel()
-    bnorm = max(float(np.linalg.norm(b)), 1e-30)
-    return float(np.linalg.norm(r) / bnorm)
-
-
 def solve_linear_system(
     K,
     F,
@@ -135,8 +129,6 @@ def solve_linear_system(
     solver="direct",
     minres_rtol=1e-8,
     minres_maxiter=2000,
-    warm_start_u=None,
-    return_info=False,
 ):
     """
     Solve Ku = F with optional diagonal rescaling.
@@ -153,18 +145,11 @@ def solve_linear_system(
         Relative residual tolerance for MINRES.
     minres_maxiter : int
         Maximum MINRES iterations.
-    warm_start_u : (n,) array or None
-        Optional warm-start in physical displacement coordinates.
-        Used only when solver="minres".
-    return_info : bool
-        If True, return ``(u, info_dict)``.
 
     Returns
     -------
     u : (n,) array
         Displacement solution.
-    info_dict : dict (optional)
-        Solver diagnostics when ``return_info=True``.
     """
     solver_name = str(solver).strip().lower()
     if solver_name not in {"direct", "minres"}:
@@ -179,74 +164,27 @@ def solve_linear_system(
     if rescale:
         A, b, d_inv_sqrt = _build_rescaled_system(A_base, F_arr)
 
-    info = {
-        "requested_solver": solver_name,
-        "used_solver": "direct",
-        "rescaled": bool(rescale),
-        "preconditioner": "",
-        "iterations": 0,
-        "info_code": 0,
-        "rel_residual": np.nan,
-        "fallback_to_direct": False,
-        "warm_start_used": False,
-        "converged": True,
-    }
-
     if solver_name == "direct":
         x = spsolve(A, b)
-        rel_res = _relative_residual(A, x, b)
-        info["used_solver"] = "direct"
-        info["rel_residual"] = rel_res
-        info["converged"] = bool(np.isfinite(rel_res))
     else:
         try:
-            M_inv, ic_shift = _ic0_inverse_operator(A)
-            info["preconditioner"] = "ic0" if ic_shift == 0.0 else f"ic0_shift({ic_shift:.0e})"
+            M_inv, _ = _ic0_inverse_operator(A)
         except Exception:
             M_inv = _jacobi_inverse_operator(A)
-            info["preconditioner"] = "jacobi_fallback"
-
-        x0 = None
-        if warm_start_u is not None:
-            ws = np.asarray(warm_start_u, dtype=float).ravel()
-            if ws.shape[0] == A.shape[0]:
-                info["warm_start_used"] = True
-                # warm_start_u is in physical displacement coordinates.
-                # Convert to scaled coordinates when solving K_scaled x = F_scaled.
-                x0 = ws if d_inv_sqrt is None else ws / d_inv_sqrt
-
-        iter_count = [0]
-
-        def _cb(_):
-            iter_count[0] += 1
 
         x, minres_info = minres(
             A,
             b,
-            x0=x0,
             rtol=float(minres_rtol),
             maxiter=int(minres_maxiter),
             M=M_inv,
-            callback=_cb,
         )
-        info["iterations"] = int(iter_count[0])
-        info["info_code"] = int(minres_info)
 
         if int(minres_info) != 0 or not np.all(np.isfinite(x)):
             x = spsolve(A, b)
-            info["fallback_to_direct"] = True
-            info["used_solver"] = "direct_fallback"
-            info["converged"] = False
-        else:
-            info["used_solver"] = "minres"
-            info["converged"] = True
-
-        info["rel_residual"] = _relative_residual(A, x, b)
 
     u = np.asarray(x, dtype=float).ravel()
     if d_inv_sqrt is not None:
         u = d_inv_sqrt * u
 
-    if return_info:
-        return u, info
     return u

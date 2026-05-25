@@ -1,13 +1,14 @@
-"""Generate the constitutive relations for the elements."""
-import jax.numpy as jnp
+"""Plane-stress constitutive matrix."""
+
+import numpy as np
 
 def get_constitutive_matrix(
     youngs_modulus: float,
     poisson_ratio: float,
-) -> jnp.ndarray:
-    """Get the constitutive matrix for the element (Plane Stress)."""
+) -> np.ndarray:
+    """Return the plane-stress constitutive matrix."""
     factor = youngs_modulus / (1 - poisson_ratio**2)
-    constitutive_matrix = factor * jnp.array(
+    constitutive_matrix = factor * np.array(
         [
             [1, poisson_ratio, 0],
             [poisson_ratio, 1, 0],
