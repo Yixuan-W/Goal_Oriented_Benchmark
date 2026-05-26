@@ -1,0 +1,6 @@
+example,phase,phase_kind,phase_target,status,started_at,ended_at,wall_seconds,iterations,cost_index,final_elements,loop_count,all_optimizer_converged,optimizer_status
+example_3,total,aggregate,,completed,2026-04-10T23:42:13-04:00,2026-04-11T00:45:52-04:00,3819.134507065639,852,12413539.0,nan,9,True,all_completed_converged
+example_3,adaptive,adaptive,,completed,2026-04-10T23:42:14-04:00,2026-04-10T23:52:18-04:00,604.2130904868245,255,1228979.0,16763,4,True,all_converged
+example_3,gq_only,gq_only,,completed,2026-04-10T23:52:18-04:00,2026-04-10T23:54:23-04:00,124.80101661290973,191,354736.0,4816,3,True,all_converged
+example_3,fixed_16384,fixed,16384,completed,2026-04-10T23:54:23-04:00,2026-04-11T00:04:18-04:00,595.8850300945342,151,2473984.0,16384,1,True,converged
+example_3,fixed_32768,fixed,32768,completed,2026-04-11T00:04:18-04:00,2026-04-11T00:45:50-04:00,2491.5382889946923,255,8355840.0,32768,1,True,converged

@@ -1,0 +1,4 @@
+example,phase,phase_kind,phase_target,status,started_at,ended_at,wall_seconds,iterations,cost_index,final_elements,loop_count,all_optimizer_converged,optimizer_status
+example_4,total,aggregate,,started,2026-04-10T11:04:46-04:00,,nan,nan,nan,nan,nan,,
+example_4,adaptive,adaptive,,completed,2026-04-10T11:04:47-04:00,2026-04-10T11:46:19-04:00,2492.5536572979763,582,4931169.0,13204,4,False,nonconverged_loop
+example_4,gq_only,gq_only,,started,2026-04-10T11:46:19-04:00,,nan,nan,nan,nan,nan,,

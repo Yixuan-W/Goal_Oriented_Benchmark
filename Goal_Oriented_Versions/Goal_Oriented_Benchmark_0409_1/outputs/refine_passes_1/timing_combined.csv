@@ -1,0 +1,15 @@
+example,phase,phase_kind,phase_target,status,started_at,ended_at,wall_seconds,iterations,cost_index,final_elements,loop_count,all_optimizer_converged,optimizer_status
+example_1,total,aggregate,,completed,2026-04-09T00:28:17-04:00,2026-04-09T00:29:28-04:00,70.13103710021824,650,484266.0,nan,13,True,all_completed_converged
+example_1,adaptive,adaptive,,completed,2026-04-09T00:28:18-04:00,2026-04-09T00:28:30-04:00,12.658484710380435,230,84176.0,815,5,True,all_converged
+example_1,gq_only,gq_only,,completed,2026-04-09T00:28:30-04:00,2026-04-09T00:28:52-04:00,21.698500094935298,360,154330.0,929,7,True,all_converged
+example_1,fixed_4096,fixed,4096,completed,2026-04-09T00:28:52-04:00,2026-04-09T00:29:27-04:00,34.861385045573115,60,245760.0,4096,1,True,converged
+example_2,total,aggregate,,completed,2026-04-09T00:29:28-04:00,2026-04-09T00:33:42-04:00,254.50459682010114,1092,1587279.0,nan,15,True,all_completed_converged
+example_2,adaptive,adaptive,,completed,2026-04-09T00:29:28-04:00,2026-04-09T00:30:43-04:00,75.27121186628938,416,415889.0,2678,6,True,all_converged
+example_2,gq_only,gq_only,,completed,2026-04-09T00:30:43-04:00,2026-04-09T00:32:16-04:00,92.99082959350199,581,587710.0,2558,8,True,all_converged
+example_2,fixed_6144,fixed,6144,completed,2026-04-09T00:32:16-04:00,2026-04-09T00:33:41-04:00,85.26692621503025,95,583680.0,6144,1,True,converged
+example_3,total,aggregate,,completed,2026-04-09T00:33:42-04:00,2026-04-09T00:43:07-04:00,564.809803086333,908,1818285.0,nan,12,True,all_completed_converged
+example_3,adaptive,adaptive,,completed,2026-04-09T00:33:42-04:00,2026-04-09T00:34:54-04:00,71.78789216373116,233,284873.0,2162,4,True,all_converged
+example_3,gq_only,gq_only,,completed,2026-04-09T00:34:54-04:00,2026-04-09T00:43:07-04:00,492.5532620185986,675,1533412.0,5950,8,True,all_converged
+example_4,total,aggregate,,completed,2026-04-09T00:43:07-04:00,2026-04-09T00:43:20-04:00,12.526520412415266,101,49716.0,nan,4,True,all_completed_converged
+example_4,adaptive,adaptive,,completed,2026-04-09T00:43:07-04:00,2026-04-09T00:43:14-04:00,6.487791451625526,52,26184.0,680,2,True,all_converged
+example_4,gq_only,gq_only,,completed,2026-04-09T00:43:14-04:00,2026-04-09T00:43:19-04:00,5.699949868954718,49,23532.0,646,2,True,all_converged

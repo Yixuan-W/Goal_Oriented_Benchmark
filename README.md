@@ -49,6 +49,7 @@ values for direct comparison.
 .
 ├── README.md
 ├── Goal_Oriented_Sensitivity_Flow.pdf
+├── Goal_Oriented_Versions/
 ├── pyproject.toml
 ├── scripts/
 │   └── main_benchmark.py
@@ -73,6 +74,41 @@ values for direct comparison.
 
 Generated benchmark outputs are written to `outputs/` by default and are
 ignored by git.
+
+## Historical Version Archive
+
+`Goal_Oriented_Versions/` contains the archived intermediate benchmark versions
+and run outputs produced during the replication study. It is included as a
+results archive so readers can trace how the final benchmark evolved, compare
+historical outputs against the conclusions in
+`Goal_Oriented_Sensitivity_Flow.pdf`, and recover rejected diagnostic branches
+if needed.
+
+The archive currently contains 55 timestamped/versioned folders, for example:
+
+- `Goal_Oriented_Benchmark_0406_1`
+- `Goal_Oriented_Benchmark_0416_1`
+- `Goal_Oriented_Benchmark_0420_3`
+- `Goal_Oriented_Benchmark_0426`
+- `Goal_Oriented_Benchmark_0504_1`
+- `Goal_Oriented_Benchmark_0508_2`
+
+Each archived version may contain some or all of:
+
+- the source code used for that run
+- the run script or batch script used on the cluster
+- generated CSV summaries and iteration histories
+- generated figures
+- run logs
+
+The archive is not required to run the current benchmark. The current, cleaned
+implementation is the root-level `src/atopt/` package and
+`scripts/main_benchmark.py`; `Goal_Oriented_Versions/` is preserved only for
+auditability and historical comparison.
+
+The repository ignore rules are configured so `git add .` includes the archive's
+historical result files while still excluding local/cache artefacts such as
+`.DS_Store`, `__pycache__/`, `*.pyc`, and package build metadata.
 
 ## Installation
 

@@ -1,0 +1,3 @@
+example,phase,status,started_at,ended_at,wall_seconds,iterations,cost_index,final_elements,loop_count
+example_4,total,started,2026-04-25T11:28:39-04:00,,nan,nan,nan,nan,nan
+example_4,adaptive,started,2026-04-25T11:28:39-04:00,,nan,nan,nan,nan,nan

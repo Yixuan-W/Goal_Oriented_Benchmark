@@ -31,3 +31,16 @@ batch_scripts/
 *.pdf
 !Goal_Oriented_Sensitivity_Flow.pdf
 *.tex
+
+# Keep the historical benchmark archive trackable, including generated
+# outputs/figures/logs that are ignored for the active benchmark path.
+!Goal_Oriented_Versions/
+!Goal_Oriented_Versions/**
+
+# Still exclude local/cache artefacts inside the archive.
+Goal_Oriented_Versions/**/.DS_Store
+Goal_Oriented_Versions/**/__pycache__/
+Goal_Oriented_Versions/**/*.pyc
+Goal_Oriented_Versions/**/*.pyo
+Goal_Oriented_Versions/**/*.pyd
+Goal_Oriented_Versions/**/*.egg-info/

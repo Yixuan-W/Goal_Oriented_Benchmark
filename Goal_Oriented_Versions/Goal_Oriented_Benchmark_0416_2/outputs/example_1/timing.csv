@@ -1,0 +1,3 @@
+example,phase,phase_kind,phase_target,status,started_at,ended_at,wall_seconds,iterations,cost_index,final_elements,loop_count,reported_elements,reported_loop,comparison_basis,all_optimizer_converged,optimizer_status
+example_1,total,aggregate,,started,2026-04-16T15:08:21-04:00,,nan,nan,nan,nan,nan,nan,nan,,,
+example_1,adaptive,adaptive,,started,2026-04-16T15:08:21-04:00,,nan,nan,nan,nan,nan,nan,nan,,,

@@ -1,0 +1,4 @@
+example,phase,status,started_at,ended_at,wall_seconds,iterations,cost_index,final_elements,loop_count
+example_1,total,completed,2026-05-07T23:24:53-04:00,2026-05-07T23:25:54-04:00,60.716525096446276,403,374215.0,nan,8
+example_1,adaptive,completed,2026-05-07T23:24:53-04:00,2026-05-07T23:25:30-04:00,36.79625107347965,226,227591.0,2596,4
+example_1,gq_only,completed,2026-05-07T23:25:30-04:00,2026-05-07T23:25:53-04:00,23.449902586638927,177,146624.0,1729,4

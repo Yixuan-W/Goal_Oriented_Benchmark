@@ -1,0 +1,380 @@
+## SLURM PROLOG ###############################################################
+##    Job ID : 1672179
+##  Job Name : atopt_article
+##  Nodelist : node2336
+##      CPUs : 1
+##  Mem/Node : 32768 MB
+## Directory : /oscar/home/ywan1262/Goal_Oriented_Benchmark
+##   Job Started : Tue Apr 14 04:08:27 PM EDT 2026
+###############################################################################
+[2026-04-14 16:08:35 EDT] Starting article_examples batch (debug=True, skip_fixed_for=[])
+[2026-04-14 16:08:35 EDT] Starting benchmark for example_1 (debug=True, skip_fixed=False)
+[2026-04-14 16:08:35 EDT] example_1: starting adaptive ATOPT phase
+[2026-04-14 16:08:35 EDT] example_1 [adaptive] loop 1/8 start on 128 elements
+[2026-04-14 16:08:35 EDT] example_1 [adaptive] loop 1/8: optimizer iter 1/300 compliance=1.406937e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:08:35 EDT] example_1 [adaptive] loop 1/8: optimizer iter 25/300 compliance=1.966464e-01, max_change=4.849e-02, p=3.00
+[2026-04-14 16:08:36 EDT] example_1 [adaptive] loop 1/8: optimizer iter 38/300 compliance=1.966301e-01, max_change=7.929e-04, p=3.00
+[2026-04-14 16:08:36 EDT] example_1 [adaptive] loop 1 complete: iterations=38, status=converged, max_change=7.929e-04, Dk=n/a, gC=2.4025e-01, gq=1.9723e+00, cost_index_total=4.8640e+03
+[2026-04-14 16:08:37 EDT] example_1 [adaptive] mesh update after loop 1: refine_union=83, after_refine=428, coarsen_mark=68, after_coarsen=410, changed=True
+[2026-04-14 16:08:37 EDT] example_1 [adaptive] loop 2/8 start on 410 elements
+[2026-04-14 16:08:37 EDT] example_1 [adaptive] loop 2/8: optimizer iter 1/300 compliance=2.967688e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:08:38 EDT] example_1 [adaptive] loop 2/8: optimizer iter 25/300 compliance=2.169532e-01, max_change=1.990e-01, p=3.00
+[2026-04-14 16:08:39 EDT] example_1 [adaptive] loop 2/8: optimizer iter 34/300 compliance=2.163533e-01, max_change=7.493e-03, p=3.00
+[2026-04-14 16:08:39 EDT] example_1 [adaptive] loop 2 complete: iterations=34, status=converged, max_change=7.493e-03, Dk=2.3385e-01, gC=4.9569e-02, gq=3.0881e-01, cost_index_total=1.8804e+04
+[2026-04-14 16:08:49 EDT] example_1 [adaptive] mesh update after loop 2: refine_union=177, after_refine=1247, coarsen_mark=157, after_coarsen=1205, changed=True
+[2026-04-14 16:08:49 EDT] example_1 [adaptive] loop 3/8 start on 1205 elements
+[2026-04-14 16:08:49 EDT] example_1 [adaptive] loop 3/8: optimizer iter 1/300 compliance=2.296962e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:08:53 EDT] example_1 [adaptive] loop 3/8: optimizer iter 25/300 compliance=2.278434e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:08:56 EDT] example_1 [adaptive] loop 3/8: optimizer iter 50/300 compliance=2.265705e-01, max_change=5.138e-02, p=3.00
+[2026-04-14 16:08:59 EDT] example_1 [adaptive] loop 3/8: optimizer iter 68/300 compliance=2.265926e-01, max_change=4.203e-03, p=3.00
+[2026-04-14 16:08:59 EDT] example_1 [adaptive] loop 3 complete: iterations=68, status=converged, max_change=4.203e-03, Dk=8.4645e-02, gC=1.9852e-02, gq=6.2347e-02, cost_index_total=1.0074e+05
+[2026-04-14 16:09:13 EDT] example_1 [adaptive] mesh update after loop 3: refine_union=497, after_refine=3537, coarsen_mark=147, after_coarsen=3529, changed=True
+[2026-04-14 16:09:13 EDT] example_1 [adaptive] loop 4/8 start on 3529 elements
+[2026-04-14 16:09:13 EDT] example_1 [adaptive] loop 4/8: optimizer iter 1/300 compliance=2.313799e-01, max_change=2.497e-01, p=3.00
+[2026-04-14 16:09:24 EDT] example_1 [adaptive] loop 4/8: optimizer iter 25/300 compliance=2.300272e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:09:30 EDT] example_1 [adaptive] loop 4/8: optimizer iter 37/300 compliance=2.299320e-01, max_change=8.161e-03, p=3.00
+[2026-04-14 16:09:30 EDT] example_1 [adaptive] loop 4 complete: iterations=37, status=converged, max_change=8.161e-03, Dk=2.2407e-02, gC=6.8725e-03, gq=1.5386e-02, cost_index_total=2.3132e+05
+[2026-04-14 16:09:30 EDT] example_1 [adaptive] stopping after loop 4: Dk=2.2407e-02 < adaptive_tol=5.0000e-02
+[2026-04-14 16:09:31 EDT] example_1: adaptive ATOPT phase finished with 4 loops, final_elements=3529, all_optimizer_converged=True
+[2026-04-14 16:09:31 EDT] example_1: starting gq-only adaptive phase
+[2026-04-14 16:09:31 EDT] example_1 [gq-only] loop 1/8 start on 128 elements
+[2026-04-14 16:09:31 EDT] example_1 [gq-only] loop 1/8: optimizer iter 1/300 compliance=1.406937e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:09:31 EDT] example_1 [gq-only] loop 1/8: optimizer iter 25/300 compliance=1.966464e-01, max_change=4.849e-02, p=3.00
+[2026-04-14 16:09:32 EDT] example_1 [gq-only] loop 1/8: optimizer iter 38/300 compliance=1.966301e-01, max_change=7.929e-04, p=3.00
+[2026-04-14 16:09:32 EDT] example_1 [gq-only] loop 1 complete: iterations=38, status=converged, max_change=7.929e-04, Dk=n/a, gC=2.4025e-01, gq=1.9723e+00, cost_index_total=4.8640e+03
+[2026-04-14 16:09:33 EDT] example_1 [gq-only] mesh update after loop 1: refine_union=75, after_refine=408, coarsen_mark=68, after_coarsen=390, changed=True
+[2026-04-14 16:09:33 EDT] example_1 [gq-only] loop 2/8 start on 390 elements
+[2026-04-14 16:09:33 EDT] example_1 [gq-only] loop 2/8: optimizer iter 1/300 compliance=2.879806e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:09:34 EDT] example_1 [gq-only] loop 2/8: optimizer iter 25/300 compliance=2.107091e-01, max_change=1.185e-01, p=3.00
+[2026-04-14 16:09:34 EDT] example_1 [gq-only] loop 2/8: optimizer iter 34/300 compliance=2.099760e-01, max_change=9.968e-03, p=3.00
+[2026-04-14 16:09:34 EDT] example_1 [gq-only] loop 2 complete: iterations=34, status=converged, max_change=9.968e-03, Dk=2.3381e-01, gC=5.1404e-02, gq=3.0841e-01, cost_index_total=1.8124e+04
+[2026-04-14 16:09:44 EDT] example_1 [gq-only] mesh update after loop 2: refine_union=144, after_refine=1109, coarsen_mark=160, after_coarsen=1065, changed=True
+[2026-04-14 16:09:44 EDT] example_1 [gq-only] loop 3/8 start on 1065 elements
+[2026-04-14 16:09:44 EDT] example_1 [gq-only] loop 3/8: optimizer iter 1/300 compliance=2.186152e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:09:47 EDT] example_1 [gq-only] loop 3/8: optimizer iter 25/300 compliance=2.185784e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:09:50 EDT] example_1 [gq-only] loop 3/8: optimizer iter 50/300 compliance=2.158844e-01, max_change=5.327e-02, p=3.00
+[2026-04-14 16:09:52 EDT] example_1 [gq-only] loop 3/8: optimizer iter 69/300 compliance=2.158296e-01, max_change=4.799e-03, p=3.00
+[2026-04-14 16:09:52 EDT] example_1 [gq-only] loop 3 complete: iterations=69, status=converged, max_change=4.799e-03, Dk=8.4602e-02, gC=3.3455e-02, gq=6.6130e-02, cost_index_total=9.1609e+04
+[2026-04-14 16:10:00 EDT] example_1 [gq-only] mesh update after loop 3: refine_union=372, after_refine=2926, coarsen_mark=146, after_coarsen=2924, changed=True
+[2026-04-14 16:10:00 EDT] example_1 [gq-only] loop 4/8 start on 2924 elements
+[2026-04-14 16:10:00 EDT] example_1 [gq-only] loop 4/8: optimizer iter 1/300 compliance=2.210364e-01, max_change=2.497e-01, p=3.00
+[2026-04-14 16:10:09 EDT] example_1 [gq-only] loop 4/8: optimizer iter 25/300 compliance=2.200732e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:10:12 EDT] example_1 [gq-only] loop 4/8: optimizer iter 33/300 compliance=2.199045e-01, max_change=6.287e-03, p=3.00
+[2026-04-14 16:10:13 EDT] example_1 [gq-only] loop 4 complete: iterations=33, status=converged, max_change=6.287e-03, Dk=2.1100e-02, gC=2.4877e-02, gq=1.5952e-02, cost_index_total=1.8810e+05
+[2026-04-14 16:10:13 EDT] example_1 [gq-only] stopping after loop 4: Dk=2.1100e-02 < adaptive_tol=5.0000e-02
+[2026-04-14 16:10:13 EDT] example_1: gq-only phase finished with 4 loops, final_elements=2924, all_optimizer_converged=True
+[2026-04-14 16:10:13 EDT] example_1: starting fixed baseline 4096
+[2026-04-14 16:10:13 EDT] example_1 [fixed 4096]: optimizer iter 1/300 compliance=1.629288e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:10:26 EDT] example_1 [fixed 4096]: optimizer iter 25/300 compliance=2.288117e-01, max_change=2.484e-01, p=3.00
+[2026-04-14 16:10:38 EDT] example_1 [fixed 4096]: optimizer iter 50/300 compliance=2.285195e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:10:51 EDT] example_1 [fixed 4096]: optimizer iter 75/300 compliance=2.282585e-01, max_change=1.816e-01, p=3.00
+[2026-04-14 16:10:53 EDT] example_1 [fixed 4096]: optimizer iter 79/300 compliance=2.282283e-01, max_change=4.393e-03, p=3.00
+[2026-04-14 16:10:54 EDT] example_1: fixed baseline 4096 finished with iterations=79, status=converged, gC=2.7021e-02, gq=4.2725e-02
+[2026-04-14 16:10:55 EDT] Finished benchmark for example_1: total_iterations=430, total_cost_index=7.4300e+05, all_optimizer_converged=True
+[2026-04-14 16:10:55 EDT] Starting benchmark for example_2 (debug=True, skip_fixed=False)
+[2026-04-14 16:10:55 EDT] example_2: starting adaptive ATOPT phase
+[2026-04-14 16:10:55 EDT] example_2 [adaptive] loop 1/8 start on 192 elements
+[2026-04-14 16:10:55 EDT] example_2 [adaptive] loop 1/8: optimizer iter 1/300 compliance=2.718533e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:10:55 EDT] example_2 [adaptive] loop 1/8: optimizer iter 25/300 compliance=3.654690e-01, max_change=4.940e-02, p=3.00
+[2026-04-14 16:10:56 EDT] example_2 [adaptive] loop 1/8: optimizer iter 47/300 compliance=3.615599e-01, max_change=7.100e-03, p=3.00
+[2026-04-14 16:10:56 EDT] example_2 [adaptive] loop 1 complete: iterations=47, status=converged, max_change=7.100e-03, Dk=n/a, gC=4.3219e-01, gq=3.8853e+00, cost_index_total=9.0240e+03
+[2026-04-14 16:10:58 EDT] example_2 [adaptive] mesh update after loop 1: refine_union=135, after_refine=664, coarsen_mark=67, after_coarsen=654, changed=True
+[2026-04-14 16:10:58 EDT] example_2 [adaptive] loop 2/8 start on 654 elements
+[2026-04-14 16:10:58 EDT] example_2 [adaptive] loop 2/8: optimizer iter 1/300 compliance=6.169496e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:11:00 EDT] example_2 [adaptive] loop 2/8: optimizer iter 25/300 compliance=4.543320e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:11:02 EDT] example_2 [adaptive] loop 2/8: optimizer iter 50/300 compliance=4.363700e-01, max_change=6.603e-02, p=3.00
+[2026-04-14 16:11:03 EDT] example_2 [adaptive] loop 2/8: optimizer iter 75/300 compliance=4.352857e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:11:04 EDT] example_2 [adaptive] loop 2/8: optimizer iter 81/300 compliance=4.348872e-01, max_change=7.260e-03, p=3.00
+[2026-04-14 16:11:04 EDT] example_2 [adaptive] loop 2 complete: iterations=81, status=converged, max_change=7.260e-03, Dk=2.9392e-01, gC=8.7283e-02, gq=5.6204e-01, cost_index_total=6.1998e+04
+[2026-04-14 16:11:32 EDT] example_2 [adaptive] mesh update after loop 2: refine_union=393, after_refine=2285, coarsen_mark=270, after_coarsen=2239, changed=True
+[2026-04-14 16:11:32 EDT] example_2 [adaptive] loop 3/8 start on 2239 elements
+[2026-04-14 16:11:32 EDT] example_2 [adaptive] loop 3/8: optimizer iter 1/300 compliance=4.621426e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:11:39 EDT] example_2 [adaptive] loop 3/8: optimizer iter 25/300 compliance=4.458608e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:11:46 EDT] example_2 [adaptive] loop 3/8: optimizer iter 50/300 compliance=4.410409e-01, max_change=3.379e-02, p=3.00
+[2026-04-14 16:11:50 EDT] example_2 [adaptive] loop 3/8: optimizer iter 64/300 compliance=4.410202e-01, max_change=7.316e-03, p=3.00
+[2026-04-14 16:11:50 EDT] example_2 [adaptive] loop 3 complete: iterations=64, status=converged, max_change=7.316e-03, Dk=1.4086e-01, gC=2.4711e-02, gq=1.0581e-01, cost_index_total=2.0529e+05
+[2026-04-14 16:12:53 EDT] example_2 [adaptive] mesh update after loop 3: refine_union=865, after_refine=6204, coarsen_mark=292, after_coarsen=6132, changed=True
+[2026-04-14 16:12:53 EDT] example_2 [adaptive] loop 4/8 start on 6132 elements
+[2026-04-14 16:12:54 EDT] example_2 [adaptive] loop 4/8: optimizer iter 1/300 compliance=4.476198e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:13:13 EDT] example_2 [adaptive] loop 4/8: optimizer iter 25/300 compliance=4.448937e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:13:23 EDT] example_2 [adaptive] loop 4/8: optimizer iter 37/300 compliance=4.445130e-01, max_change=9.317e-03, p=3.00
+[2026-04-14 16:13:24 EDT] example_2 [adaptive] loop 4 complete: iterations=37, status=converged, max_change=9.317e-03, Dk=2.3782e-02, gC=8.2678e-03, gq=2.5385e-02, cost_index_total=4.3218e+05
+[2026-04-14 16:13:24 EDT] example_2 [adaptive] stopping after loop 4: Dk=2.3782e-02 < adaptive_tol=5.0000e-02
+[2026-04-14 16:13:25 EDT] example_2: adaptive ATOPT phase finished with 4 loops, final_elements=6132, all_optimizer_converged=True
+[2026-04-14 16:13:25 EDT] example_2: starting gq-only adaptive phase
+[2026-04-14 16:13:25 EDT] example_2 [gq-only] loop 1/8 start on 192 elements
+[2026-04-14 16:13:25 EDT] example_2 [gq-only] loop 1/8: optimizer iter 1/300 compliance=2.718533e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:13:25 EDT] example_2 [gq-only] loop 1/8: optimizer iter 25/300 compliance=3.654690e-01, max_change=4.940e-02, p=3.00
+[2026-04-14 16:13:26 EDT] example_2 [gq-only] loop 1/8: optimizer iter 47/300 compliance=3.615599e-01, max_change=7.100e-03, p=3.00
+[2026-04-14 16:13:26 EDT] example_2 [gq-only] loop 1 complete: iterations=47, status=converged, max_change=7.100e-03, Dk=n/a, gC=4.3219e-01, gq=3.8853e+00, cost_index_total=9.0240e+03
+[2026-04-14 16:13:28 EDT] example_2 [gq-only] mesh update after loop 1: refine_union=120, after_refine=615, coarsen_mark=66, after_coarsen=605, changed=True
+[2026-04-14 16:13:28 EDT] example_2 [gq-only] loop 2/8 start on 605 elements
+[2026-04-14 16:13:28 EDT] example_2 [gq-only] loop 2/8: optimizer iter 1/300 compliance=5.978302e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:13:29 EDT] example_2 [gq-only] loop 2/8: optimizer iter 25/300 compliance=4.331330e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:13:31 EDT] example_2 [gq-only] loop 2/8: optimizer iter 50/300 compliance=4.229366e-01, max_change=1.736e-01, p=3.00
+[2026-04-14 16:13:33 EDT] example_2 [gq-only] loop 2/8: optimizer iter 75/300 compliance=4.190893e-01, max_change=2.497e-01, p=3.00
+[2026-04-14 16:13:34 EDT] example_2 [gq-only] loop 2/8: optimizer iter 100/300 compliance=4.165054e-01, max_change=1.059e-01, p=3.00
+[2026-04-14 16:13:36 EDT] example_2 [gq-only] loop 2/8: optimizer iter 125/300 compliance=4.156345e-01, max_change=2.758e-02, p=3.00
+[2026-04-14 16:13:37 EDT] example_2 [gq-only] loop 2/8: optimizer iter 150/300 compliance=4.158394e-01, max_change=2.497e-01, p=3.00
+[2026-04-14 16:13:38 EDT] example_2 [gq-only] loop 2/8: optimizer iter 156/300 compliance=4.158112e-01, max_change=9.864e-03, p=3.00
+[2026-04-14 16:13:38 EDT] example_2 [gq-only] loop 2 complete: iterations=156, status=converged, max_change=9.864e-03, Dk=3.1277e-01, gC=1.4725e-01, gq=5.5901e-01, cost_index_total=1.0340e+05
+[2026-04-14 16:14:01 EDT] example_2 [gq-only] mesh update after loop 2: refine_union=246, after_refine=1802, coarsen_mark=264, after_coarsen=1740, changed=True
+[2026-04-14 16:14:01 EDT] example_2 [gq-only] loop 3/8 start on 1740 elements
+[2026-04-14 16:14:01 EDT] example_2 [gq-only] loop 3/8: optimizer iter 1/300 compliance=4.529190e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:14:06 EDT] example_2 [gq-only] loop 3/8: optimizer iter 25/300 compliance=4.402693e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:14:11 EDT] example_2 [gq-only] loop 3/8: optimizer iter 50/300 compliance=4.352785e-01, max_change=2.497e-01, p=3.00
+[2026-04-14 16:14:16 EDT] example_2 [gq-only] loop 3/8: optimizer iter 75/300 compliance=4.341639e-01, max_change=2.497e-01, p=3.00
+[2026-04-14 16:14:18 EDT] example_2 [gq-only] loop 3/8: optimizer iter 84/300 compliance=4.341020e-01, max_change=3.743e-03, p=3.00
+[2026-04-14 16:14:19 EDT] example_2 [gq-only] loop 3 complete: iterations=84, status=converged, max_change=3.743e-03, Dk=1.4799e-01, gC=4.0132e-02, gq=1.4146e-01, cost_index_total=2.4956e+05
+[2026-04-14 16:15:12 EDT] example_2 [gq-only] mesh update after loop 3: refine_union=519, after_refine=4562, coarsen_mark=296, after_coarsen=4487, changed=True
+[2026-04-14 16:15:12 EDT] example_2 [gq-only] loop 4/8 start on 4487 elements
+[2026-04-14 16:15:12 EDT] example_2 [gq-only] loop 4/8: optimizer iter 1/300 compliance=4.416044e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:15:26 EDT] example_2 [gq-only] loop 4/8: optimizer iter 25/300 compliance=4.390154e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:15:33 EDT] example_2 [gq-only] loop 4/8: optimizer iter 36/300 compliance=4.388189e-01, max_change=6.885e-03, p=3.00
+[2026-04-14 16:15:33 EDT] example_2 [gq-only] loop 4 complete: iterations=36, status=converged, max_change=6.885e-03, Dk=2.5885e-02, gC=2.3071e-02, gq=3.4678e-02, cost_index_total=4.1110e+05
+[2026-04-14 16:15:33 EDT] example_2 [gq-only] stopping after loop 4: Dk=2.5885e-02 < adaptive_tol=5.0000e-02
+[2026-04-14 16:15:34 EDT] example_2: gq-only phase finished with 4 loops, final_elements=4487, all_optimizer_converged=True
+[2026-04-14 16:15:34 EDT] example_2: starting fixed baseline 6144
+[2026-04-14 16:15:35 EDT] example_2 [fixed 6144]: optimizer iter 1/300 compliance=2.915330e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:15:54 EDT] example_2 [fixed 6144]: optimizer iter 25/300 compliance=4.610234e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:16:14 EDT] example_2 [fixed 6144]: optimizer iter 50/300 compliance=4.443264e-01, max_change=1.348e-01, p=3.00
+[2026-04-14 16:16:35 EDT] example_2 [fixed 6144]: optimizer iter 75/300 compliance=4.438175e-01, max_change=2.498e-01, p=3.00
+[2026-04-14 16:16:44 EDT] example_2 [fixed 6144]: optimizer iter 86/300 compliance=4.437633e-01, max_change=9.007e-03, p=3.00
+[2026-04-14 16:16:45 EDT] example_2: fixed baseline 6144 finished with iterations=86, status=converged, gC=1.9989e-02, gq=5.3790e-02
+[2026-04-14 16:16:46 EDT] Finished benchmark for example_2: total_iterations=638, total_cost_index=1.3717e+06, all_optimizer_converged=True
+[2026-04-14 16:16:46 EDT] Starting benchmark for example_3 (debug=True, skip_fixed=False)
+[2026-04-14 16:16:46 EDT] example_3: starting adaptive ATOPT phase
+[2026-04-14 16:16:46 EDT] example_3 [adaptive] loop 1/8 start on 512 elements
+[2026-04-14 16:16:46 EDT] example_3 [adaptive] loop 1/8: optimizer iter 1/300 compliance=1.698783e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 16:16:47 EDT] example_3 [adaptive] loop 1/8: optimizer iter 25/300 compliance=2.328971e+00, max_change=2.497e-01, p=3.00
+[2026-04-14 16:16:48 EDT] example_3 [adaptive] loop 1/8: optimizer iter 39/300 compliance=2.317916e+00, max_change=2.843e-03, p=3.00
+[2026-04-14 16:16:48 EDT] example_3 [adaptive] loop 1 complete: iterations=39, status=converged, max_change=2.843e-03, Dk=n/a, gC=2.4200e+00, gq=8.5501e+00, cost_index_total=1.9968e+04
+[2026-04-14 16:17:05 EDT] example_3 [adaptive] mesh update after loop 1: refine_union=313, after_refine=1602, coarsen_mark=301, after_coarsen=1564, changed=True
+[2026-04-14 16:17:05 EDT] example_3 [adaptive] loop 2/8 start on 1564 elements
+[2026-04-14 16:17:06 EDT] example_3 [adaptive] loop 2/8: optimizer iter 1/300 compliance=3.343168e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 16:17:10 EDT] example_3 [adaptive] loop 2/8: optimizer iter 25/300 compliance=2.718124e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 16:17:15 EDT] example_3 [adaptive] loop 2/8: optimizer iter 50/300 compliance=2.653448e+00, max_change=2.497e-01, p=3.00
+[2026-04-14 16:17:20 EDT] example_3 [adaptive] loop 2/8: optimizer iter 75/300 compliance=2.642947e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 16:17:24 EDT] example_3 [adaptive] loop 2/8: optimizer iter 100/300 compliance=2.636529e+00, max_change=5.351e-02, p=3.00
+[2026-04-14 16:17:29 EDT] example_3 [adaptive] loop 2/8: optimizer iter 125/300 compliance=2.632580e+00, max_change=1.850e-01, p=3.00
+[2026-04-14 16:17:31 EDT] example_3 [adaptive] loop 2/8: optimizer iter 134/300 compliance=2.632312e+00, max_change=3.565e-03, p=3.00
+[2026-04-14 16:17:31 EDT] example_3 [adaptive] loop 2 complete: iterations=134, status=converged, max_change=3.565e-03, Dk=2.2839e-01, gC=3.8537e-01, gq=1.3620e+00, cost_index_total=2.2954e+05
+[2026-04-14 16:20:48 EDT] example_3 [adaptive] mesh update after loop 2: refine_union=684, after_refine=4661, coarsen_mark=853, after_coarsen=4488, changed=True
+[2026-04-14 16:20:48 EDT] example_3 [adaptive] loop 3/8 start on 4488 elements
+[2026-04-14 16:20:49 EDT] example_3 [adaptive] loop 3/8: optimizer iter 1/300 compliance=2.730537e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 16:21:02 EDT] example_3 [adaptive] loop 3/8: optimizer iter 25/300 compliance=2.745208e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 16:21:16 EDT] example_3 [adaptive] loop 3/8: optimizer iter 50/300 compliance=2.737042e+00, max_change=7.169e-02, p=3.00
+[2026-04-14 16:21:30 EDT] example_3 [adaptive] loop 3/8: optimizer iter 75/300 compliance=2.729592e+00, max_change=2.303e-01, p=3.00
+[2026-04-14 16:21:44 EDT] example_3 [adaptive] loop 3/8: optimizer iter 100/300 compliance=2.727463e+00, max_change=8.703e-02, p=3.00
+[2026-04-14 16:21:53 EDT] example_3 [adaptive] loop 3/8: optimizer iter 116/300 compliance=2.727361e+00, max_change=8.449e-03, p=3.00
+[2026-04-14 16:21:54 EDT] example_3 [adaptive] loop 3 complete: iterations=116, status=converged, max_change=8.449e-03, Dk=7.6617e-02, gC=1.3849e-01, gq=3.8769e-01, cost_index_total=7.5015e+05
+[2026-04-14 16:27:19 EDT] example_3 [adaptive] mesh update after loop 3: refine_union=1693, after_refine=12880, coarsen_mark=846, after_coarsen=12762, changed=True
+[2026-04-14 16:27:19 EDT] example_3 [adaptive] loop 4/8 start on 12762 elements
+[2026-04-14 16:27:21 EDT] example_3 [adaptive] loop 4/8: optimizer iter 1/300 compliance=2.767151e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 16:28:03 EDT] example_3 [adaptive] loop 4/8: optimizer iter 25/300 compliance=2.764508e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 16:28:22 EDT] example_3 [adaptive] loop 4/8: optimizer iter 36/300 compliance=2.763224e+00, max_change=8.941e-03, p=3.00
+[2026-04-14 16:28:24 EDT] example_3 [adaptive] loop 4 complete: iterations=36, status=converged, max_change=8.941e-03, Dk=2.5555e-02, gC=5.4239e-02, gq=9.2981e-02, cost_index_total=1.2096e+06
+[2026-04-14 16:28:24 EDT] example_3 [adaptive] stopping after loop 4: Dk=2.5555e-02 < adaptive_tol=5.0000e-02
+[2026-04-14 16:28:25 EDT] example_3: adaptive ATOPT phase finished with 4 loops, final_elements=12762, all_optimizer_converged=True
+[2026-04-14 16:28:25 EDT] example_3: starting gq-only adaptive phase
+[2026-04-14 16:28:25 EDT] example_3 [gq-only] loop 1/8 start on 512 elements
+[2026-04-14 16:28:25 EDT] example_3 [gq-only] loop 1/8: optimizer iter 1/300 compliance=1.698783e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 16:28:27 EDT] example_3 [gq-only] loop 1/8: optimizer iter 25/300 compliance=2.328971e+00, max_change=2.497e-01, p=3.00
+[2026-04-14 16:28:28 EDT] example_3 [gq-only] loop 1/8: optimizer iter 39/300 compliance=2.317916e+00, max_change=2.843e-03, p=3.00
+[2026-04-14 16:28:28 EDT] example_3 [gq-only] loop 1 complete: iterations=39, status=converged, max_change=2.843e-03, Dk=n/a, gC=2.4200e+00, gq=8.5501e+00, cost_index_total=1.9968e+04
+[2026-04-14 16:28:40 EDT] example_3 [gq-only] mesh update after loop 1: refine_union=266, after_refine=1423, coarsen_mark=269, after_coarsen=1385, changed=True
+[2026-04-14 16:28:40 EDT] example_3 [gq-only] loop 2/8 start on 1385 elements
+[2026-04-14 16:28:40 EDT] example_3 [gq-only] loop 2/8: optimizer iter 1/300 compliance=3.221561e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 16:28:44 EDT] example_3 [gq-only] loop 2/8: optimizer iter 25/300 compliance=2.642332e+00, max_change=2.497e-01, p=3.00
+[2026-04-14 16:28:48 EDT] example_3 [gq-only] loop 2/8: optimizer iter 50/300 compliance=2.586960e+00, max_change=2.497e-01, p=3.00
+[2026-04-14 16:28:53 EDT] example_3 [gq-only] loop 2/8: optimizer iter 75/300 compliance=2.572383e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 16:28:57 EDT] example_3 [gq-only] loop 2/8: optimizer iter 100/300 compliance=2.570259e+00, max_change=3.565e-02, p=3.00
+[2026-04-14 16:29:01 EDT] example_3 [gq-only] loop 2/8: optimizer iter 125/300 compliance=2.569154e+00, max_change=1.904e-02, p=3.00
+[2026-04-14 16:29:05 EDT] example_3 [gq-only] loop 2/8: optimizer iter 146/300 compliance=2.569696e+00, max_change=5.717e-03, p=3.00
+[2026-04-14 16:29:05 EDT] example_3 [gq-only] loop 2 complete: iterations=146, status=converged, max_change=5.717e-03, Dk=2.2075e-01, gC=9.0161e-01, gq=1.7979e+00, cost_index_total=2.2218e+05
+[2026-04-14 16:31:27 EDT] example_3 [gq-only] mesh update after loop 2: refine_union=468, after_refine=3669, coarsen_mark=769, after_coarsen=3473, changed=True
+[2026-04-14 16:31:27 EDT] example_3 [gq-only] loop 3/8 start on 3473 elements
+[2026-04-14 16:31:28 EDT] example_3 [gq-only] loop 3/8: optimizer iter 1/300 compliance=2.719516e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 16:31:38 EDT] example_3 [gq-only] loop 3/8: optimizer iter 25/300 compliance=2.686487e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 16:31:49 EDT] example_3 [gq-only] loop 3/8: optimizer iter 50/300 compliance=2.677468e+00, max_change=1.025e-01, p=3.00
+[2026-04-14 16:32:00 EDT] example_3 [gq-only] loop 3/8: optimizer iter 75/300 compliance=2.676284e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 16:32:11 EDT] example_3 [gq-only] loop 3/8: optimizer iter 100/300 compliance=2.666848e+00, max_change=1.690e-01, p=3.00
+[2026-04-14 16:32:22 EDT] example_3 [gq-only] loop 3/8: optimizer iter 125/300 compliance=2.663058e+00, max_change=2.497e-01, p=3.00
+[2026-04-14 16:32:27 EDT] example_3 [gq-only] loop 3/8: optimizer iter 136/300 compliance=2.663461e+00, max_change=4.799e-03, p=3.00
+[2026-04-14 16:32:27 EDT] example_3 [gq-only] loop 3 complete: iterations=136, status=converged, max_change=4.799e-03, Dk=8.4636e-02, gC=2.8479e-01, gq=5.4135e-01, cost_index_total=6.9451e+05
+[2026-04-14 16:37:27 EDT] example_3 [gq-only] mesh update after loop 3: refine_union=650, after_refine=7335, coarsen_mark=892, after_coarsen=7177, changed=True
+[2026-04-14 16:37:27 EDT] example_3 [gq-only] loop 4/8 start on 7177 elements
+[2026-04-14 16:37:28 EDT] example_3 [gq-only] loop 4/8: optimizer iter 1/300 compliance=2.719711e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 16:37:51 EDT] example_3 [gq-only] loop 4/8: optimizer iter 25/300 compliance=2.727049e+00, max_change=2.497e-01, p=3.00
+[2026-04-14 16:38:14 EDT] example_3 [gq-only] loop 4/8: optimizer iter 50/300 compliance=2.722031e+00, max_change=1.620e-01, p=3.00
+[2026-04-14 16:38:38 EDT] example_3 [gq-only] loop 4/8: optimizer iter 75/300 compliance=2.722442e+00, max_change=2.497e-01, p=3.00
+[2026-04-14 16:39:01 EDT] example_3 [gq-only] loop 4/8: optimizer iter 100/300 compliance=2.721408e+00, max_change=2.181e-01, p=3.00
+[2026-04-14 16:39:16 EDT] example_3 [gq-only] loop 4/8: optimizer iter 116/300 compliance=2.721097e+00, max_change=9.639e-03, p=3.00
+[2026-04-14 16:39:17 EDT] example_3 [gq-only] loop 4 complete: iterations=116, status=converged, max_change=9.639e-03, Dk=4.9390e-02, gC=1.5696e-01, gq=1.9635e-01, cost_index_total=1.5270e+06
+[2026-04-14 16:39:17 EDT] example_3 [gq-only] stopping after loop 4: Dk=4.9390e-02 < adaptive_tol=5.0000e-02
+[2026-04-14 16:39:17 EDT] example_3: gq-only phase finished with 4 loops, final_elements=7177, all_optimizer_converged=True
+[2026-04-14 16:39:17 EDT] example_3: starting fixed baseline 16384
+[2026-04-14 16:39:20 EDT] example_3 [fixed 16384]: optimizer iter 1/300 compliance=1.836189e+00, max_change=2.263e-01, p=3.00
+[2026-04-14 16:40:12 EDT] example_3 [fixed 16384]: optimizer iter 25/300 compliance=2.825490e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 16:41:06 EDT] example_3 [fixed 16384]: optimizer iter 50/300 compliance=2.757373e+00, max_change=2.374e-01, p=3.00
+[2026-04-14 16:42:03 EDT] example_3 [fixed 16384]: optimizer iter 75/300 compliance=2.755312e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 16:43:00 EDT] example_3 [fixed 16384]: optimizer iter 100/300 compliance=2.747144e+00, max_change=9.290e-02, p=3.00
+[2026-04-14 16:43:55 EDT] example_3 [fixed 16384]: optimizer iter 125/300 compliance=2.748624e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 16:44:51 EDT] example_3 [fixed 16384]: optimizer iter 150/300 compliance=2.748645e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 16:45:03 EDT] example_3 [fixed 16384]: optimizer iter 155/300 compliance=2.747857e+00, max_change=7.397e-03, p=3.00
+[2026-04-14 16:45:05 EDT] example_3: fixed baseline 16384 finished with iterations=155, status=converged, gC=2.1642e-01, gq=2.2165e-01
+[2026-04-14 16:45:05 EDT] example_3: starting fixed baseline 32768
+[2026-04-14 16:45:11 EDT] example_3 [fixed 32768]: optimizer iter 1/300 compliance=1.843957e+00, max_change=1.676e-01, p=3.00
+[2026-04-14 16:47:10 EDT] example_3 [fixed 32768]: optimizer iter 25/300 compliance=2.855424e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 16:49:15 EDT] example_3 [fixed 32768]: optimizer iter 50/300 compliance=2.772655e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 16:51:18 EDT] example_3 [fixed 32768]: optimizer iter 75/300 compliance=2.776268e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 16:53:18 EDT] example_3 [fixed 32768]: optimizer iter 100/300 compliance=2.760187e+00, max_change=1.511e-01, p=3.00
+[2026-04-14 16:55:19 EDT] example_3 [fixed 32768]: optimizer iter 125/300 compliance=2.760381e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 16:57:21 EDT] example_3 [fixed 32768]: optimizer iter 150/300 compliance=2.761767e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 16:59:25 EDT] example_3 [fixed 32768]: optimizer iter 175/300 compliance=2.758353e+00, max_change=5.193e-02, p=3.00
+[2026-04-14 17:01:30 EDT] example_3 [fixed 32768]: optimizer iter 200/300 compliance=2.758253e+00, max_change=2.497e-01, p=3.00
+[2026-04-14 17:03:34 EDT] example_3 [fixed 32768]: optimizer iter 225/300 compliance=2.760900e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 17:05:42 EDT] example_3 [fixed 32768]: optimizer iter 250/300 compliance=2.758498e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 17:07:50 EDT] example_3 [fixed 32768]: optimizer iter 275/300 compliance=2.757588e+00, max_change=5.049e-02, p=3.00
+[2026-04-14 17:09:56 EDT] example_3 [fixed 32768]: optimizer iter 300/300 compliance=2.757687e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 17:10:01 EDT] example_3: fixed baseline 32768 finished with iterations=300, status=max_opt_iters, gC=8.8708e-02, gq=7.4704e-02
+[2026-04-14 17:10:03 EDT] Finished benchmark for example_3: total_iterations=1217, total_cost_index=1.5107e+07, all_optimizer_converged=False
+[2026-04-14 17:10:03 EDT] Starting benchmark for example_4 (debug=True, skip_fixed=False)
+[2026-04-14 17:10:03 EDT] example_4: starting adaptive ATOPT phase
+[2026-04-14 17:10:03 EDT] example_4 [adaptive] loop 1/8 start on 384 elements
+[2026-04-14 17:10:03 EDT] example_4 [adaptive] loop 1/8: optimizer iter 1/300 compliance=1.732395e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 17:10:04 EDT] example_4 [adaptive] loop 1/8: optimizer iter 25/300 compliance=2.335383e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 17:10:05 EDT] example_4 [adaptive] loop 1/8: optimizer iter 31/300 compliance=2.334322e+00, max_change=3.691e-03, p=3.00
+[2026-04-14 17:10:05 EDT] example_4 [adaptive] loop 1 complete: iterations=31, status=converged, max_change=3.691e-03, Dk=n/a, gC=2.7745e+00, gq=1.1114e+01, cost_index_total=1.1904e+04
+[2026-04-14 17:10:40 EDT] example_4 [adaptive] mesh update after loop 1: refine_union=304, after_refine=1396, coarsen_mark=658, after_coarsen=1325, changed=True
+[2026-04-14 17:10:40 EDT] example_4 [adaptive] loop 2/8 start on 1325 elements
+[2026-04-14 17:10:40 EDT] example_4 [adaptive] loop 2/8: optimizer iter 1/300 compliance=3.672457e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 17:10:44 EDT] example_4 [adaptive] loop 2/8: optimizer iter 25/300 compliance=2.664814e+00, max_change=9.688e-02, p=3.00
+[2026-04-14 17:10:46 EDT] example_4 [adaptive] loop 2/8: optimizer iter 38/300 compliance=2.663843e+00, max_change=3.588e-03, p=3.00
+[2026-04-14 17:10:46 EDT] example_4 [adaptive] loop 2 complete: iterations=38, status=converged, max_change=3.588e-03, Dk=2.7017e-01, gC=1.4098e+00, gq=6.3594e+00, cost_index_total=6.2254e+04
+[2026-04-14 17:21:53 EDT] example_4 [adaptive] mesh update after loop 2: refine_union=952, after_refine=4810, coarsen_mark=2311, after_coarsen=4445, changed=True
+[2026-04-14 17:21:53 EDT] example_4 [adaptive] loop 3/8 start on 4445 elements
+[2026-04-14 17:21:54 EDT] example_4 [adaptive] loop 3/8: optimizer iter 1/300 compliance=3.316963e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 17:22:08 EDT] example_4 [adaptive] loop 3/8: optimizer iter 25/300 compliance=2.839304e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 17:22:22 EDT] example_4 [adaptive] loop 3/8: optimizer iter 50/300 compliance=2.765731e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 17:22:36 EDT] example_4 [adaptive] loop 3/8: optimizer iter 75/300 compliance=2.756379e+00, max_change=2.497e-01, p=3.00
+[2026-04-14 17:22:50 EDT] example_4 [adaptive] loop 3/8: optimizer iter 100/300 compliance=2.748897e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 17:23:05 EDT] example_4 [adaptive] loop 3/8: optimizer iter 125/300 compliance=2.746848e+00, max_change=7.854e-02, p=3.00
+[2026-04-14 17:23:16 EDT] example_4 [adaptive] loop 3/8: optimizer iter 145/300 compliance=2.746938e+00, max_change=8.222e-03, p=3.00
+[2026-04-14 17:23:17 EDT] example_4 [adaptive] loop 3 complete: iterations=145, status=converged, max_change=8.222e-03, Dk=3.1565e-01, gC=2.1424e-01, gq=5.6181e-01, cost_index_total=7.0678e+05
+[2026-04-14 17:39:03 EDT] example_4 [adaptive] mesh update after loop 3: refine_union=1494, after_refine=11851, coarsen_mark=1652, after_coarsen=11343, changed=True
+[2026-04-14 17:39:03 EDT] example_4 [adaptive] loop 4/8 start on 11343 elements
+[2026-04-14 17:39:04 EDT] example_4 [adaptive] loop 4/8: optimizer iter 1/300 compliance=2.816803e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 17:39:41 EDT] example_4 [adaptive] loop 4/8: optimizer iter 25/300 compliance=2.776605e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 17:40:18 EDT] example_4 [adaptive] loop 4/8: optimizer iter 50/300 compliance=2.756360e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 17:40:57 EDT] example_4 [adaptive] loop 4/8: optimizer iter 75/300 compliance=2.757598e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 17:41:36 EDT] example_4 [adaptive] loop 4/8: optimizer iter 100/300 compliance=2.752707e+00, max_change=4.815e-02, p=3.00
+[2026-04-14 17:42:15 EDT] example_4 [adaptive] loop 4/8: optimizer iter 125/300 compliance=2.751670e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 17:42:53 EDT] example_4 [adaptive] loop 4/8: optimizer iter 150/300 compliance=2.754876e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 17:43:31 EDT] example_4 [adaptive] loop 4/8: optimizer iter 175/300 compliance=2.750101e+00, max_change=1.676e-01, p=3.00
+[2026-04-14 17:44:09 EDT] example_4 [adaptive] loop 4/8: optimizer iter 200/300 compliance=2.748646e+00, max_change=2.378e-01, p=3.00
+[2026-04-14 17:44:47 EDT] example_4 [adaptive] loop 4/8: optimizer iter 225/300 compliance=2.750098e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 17:45:25 EDT] example_4 [adaptive] loop 4/8: optimizer iter 250/300 compliance=2.747629e+00, max_change=1.590e-01, p=3.00
+[2026-04-14 17:45:33 EDT] example_4 [adaptive] loop 4/8: optimizer iter 255/300 compliance=2.747030e+00, max_change=8.296e-03, p=3.00
+[2026-04-14 17:45:35 EDT] example_4 [adaptive] loop 4 complete: iterations=255, status=converged, max_change=8.296e-03, Dk=1.2837e-01, gC=7.3078e-02, gq=1.5430e-01, cost_index_total=3.5992e+06
+[2026-04-14 18:41:24 EDT] example_4 [adaptive] mesh update after loop 4: refine_union=3493, after_refine=29301, coarsen_mark=2342, after_coarsen=28546, changed=True
+[2026-04-14 18:41:24 EDT] example_4 [adaptive] loop 5/8 start on 28546 elements
+[2026-04-14 18:41:28 EDT] example_4 [adaptive] loop 5/8: optimizer iter 1/300 compliance=2.769764e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 18:43:07 EDT] example_4 [adaptive] loop 5/8: optimizer iter 25/300 compliance=2.755599e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 18:44:50 EDT] example_4 [adaptive] loop 5/8: optimizer iter 50/300 compliance=2.756757e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 18:46:35 EDT] example_4 [adaptive] loop 5/8: optimizer iter 75/300 compliance=2.754297e+00, max_change=9.268e-02, p=3.00
+[2026-04-14 18:48:17 EDT] example_4 [adaptive] loop 5/8: optimizer iter 100/300 compliance=2.753720e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 18:49:59 EDT] example_4 [adaptive] loop 5/8: optimizer iter 125/300 compliance=2.756527e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 18:51:42 EDT] example_4 [adaptive] loop 5/8: optimizer iter 150/300 compliance=2.753708e+00, max_change=2.497e-01, p=3.00
+[2026-04-14 18:53:25 EDT] example_4 [adaptive] loop 5/8: optimizer iter 175/300 compliance=2.752950e+00, max_change=2.497e-01, p=3.00
+[2026-04-14 18:55:08 EDT] example_4 [adaptive] loop 5/8: optimizer iter 200/300 compliance=2.753337e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 18:56:51 EDT] example_4 [adaptive] loop 5/8: optimizer iter 225/300 compliance=2.755955e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 18:58:34 EDT] example_4 [adaptive] loop 5/8: optimizer iter 250/300 compliance=2.752786e+00, max_change=1.274e-01, p=3.00
+[2026-04-14 19:00:16 EDT] example_4 [adaptive] loop 5/8: optimizer iter 275/300 compliance=2.752652e+00, max_change=2.497e-01, p=3.00
+[2026-04-14 19:01:58 EDT] example_4 [adaptive] loop 5/8: optimizer iter 300/300 compliance=2.752760e+00, max_change=2.497e-01, p=3.00
+[2026-04-14 19:02:02 EDT] example_4 [adaptive] loop 5 complete: iterations=300, status=max_opt_iters, max_change=2.497e-01, Dk=5.6299e-02, gC=2.5914e-02, gq=4.5686e-02, cost_index_total=1.2163e+07
+[2026-04-14 19:02:02 EDT] example_4 [adaptive] stopping after loop 5: optimizer_status=max_opt_iters, max_change=2.497e-01; skipping further adaptivity on a nonconverged design
+[2026-04-14 19:02:02 EDT] example_4: reporting adaptive outputs on paper-horizon loop 4/5 (11343 elements); actual final loop has 28546 elements
+[2026-04-14 19:02:04 EDT] example_4: adaptive ATOPT phase finished with 5 loops, final_elements=28546, all_optimizer_converged=False
+[2026-04-14 19:02:04 EDT] example_4: starting gq-only adaptive phase
+[2026-04-14 19:02:04 EDT] example_4 [gq-only] loop 1/8 start on 384 elements
+[2026-04-14 19:02:04 EDT] example_4 [gq-only] loop 1/8: optimizer iter 1/300 compliance=1.732395e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 19:02:05 EDT] example_4 [gq-only] loop 1/8: optimizer iter 25/300 compliance=2.335383e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 19:02:05 EDT] example_4 [gq-only] loop 1/8: optimizer iter 31/300 compliance=2.334322e+00, max_change=3.691e-03, p=3.00
+[2026-04-14 19:02:05 EDT] example_4 [gq-only] loop 1 complete: iterations=31, status=converged, max_change=3.691e-03, Dk=n/a, gC=2.7745e+00, gq=1.1114e+01, cost_index_total=1.1904e+04
+[2026-04-14 19:02:38 EDT] example_4 [gq-only] mesh update after loop 1: refine_union=283, after_refine=1346, coarsen_mark=644, after_coarsen=1282, changed=True
+[2026-04-14 19:02:38 EDT] example_4 [gq-only] loop 2/8 start on 1282 elements
+[2026-04-14 19:02:39 EDT] example_4 [gq-only] loop 2/8: optimizer iter 1/300 compliance=3.596126e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 19:02:42 EDT] example_4 [gq-only] loop 2/8: optimizer iter 25/300 compliance=2.658240e+00, max_change=1.684e-01, p=3.00
+[2026-04-14 19:02:45 EDT] example_4 [gq-only] loop 2/8: optimizer iter 43/300 compliance=2.656839e+00, max_change=4.979e-03, p=3.00
+[2026-04-14 19:02:45 EDT] example_4 [gq-only] loop 2 complete: iterations=43, status=converged, max_change=4.979e-03, Dk=2.6601e-01, gC=1.5450e+00, gq=6.4202e+00, cost_index_total=6.7030e+04
+[2026-04-14 19:13:21 EDT] example_4 [gq-only] mesh update after loop 2: refine_union=902, after_refine=4661, coarsen_mark=2287, after_coarsen=4288, changed=True
+[2026-04-14 19:13:21 EDT] example_4 [gq-only] loop 3/8 start on 4288 elements
+[2026-04-14 19:13:21 EDT] example_4 [gq-only] loop 3/8: optimizer iter 1/300 compliance=3.314606e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 19:13:35 EDT] example_4 [gq-only] loop 3/8: optimizer iter 25/300 compliance=2.817082e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 19:13:49 EDT] example_4 [gq-only] loop 3/8: optimizer iter 50/300 compliance=2.734405e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 19:14:03 EDT] example_4 [gq-only] loop 3/8: optimizer iter 75/300 compliance=2.729832e+00, max_change=2.497e-01, p=3.00
+[2026-04-14 19:14:17 EDT] example_4 [gq-only] loop 3/8: optimizer iter 100/300 compliance=2.730822e+00, max_change=2.497e-01, p=3.00
+[2026-04-14 19:14:31 EDT] example_4 [gq-only] loop 3/8: optimizer iter 125/300 compliance=2.732636e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 19:14:45 EDT] example_4 [gq-only] loop 3/8: optimizer iter 150/300 compliance=2.731318e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 19:14:58 EDT] example_4 [gq-only] loop 3/8: optimizer iter 175/300 compliance=2.730048e+00, max_change=2.336e-02, p=3.00
+[2026-04-14 19:15:10 EDT] example_4 [gq-only] loop 3/8: optimizer iter 195/300 compliance=2.729729e+00, max_change=6.344e-03, p=3.00
+[2026-04-14 19:15:10 EDT] example_4 [gq-only] loop 3 complete: iterations=195, status=converged, max_change=6.344e-03, Dk=3.2060e-01, gC=2.3689e-01, gq=5.6468e-01, cost_index_total=9.0319e+05
+[2026-04-14 19:28:00 EDT] example_4 [gq-only] mesh update after loop 3: refine_union=1132, after_refine=10265, coarsen_mark=1626, after_coarsen=9735, changed=True
+[2026-04-14 19:28:00 EDT] example_4 [gq-only] loop 4/8 start on 9735 elements
+[2026-04-14 19:28:02 EDT] example_4 [gq-only] loop 4/8: optimizer iter 1/300 compliance=2.794520e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 19:28:33 EDT] example_4 [gq-only] loop 4/8: optimizer iter 25/300 compliance=2.752445e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 19:29:06 EDT] example_4 [gq-only] loop 4/8: optimizer iter 50/300 compliance=2.743015e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 19:29:39 EDT] example_4 [gq-only] loop 4/8: optimizer iter 75/300 compliance=2.744657e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 19:30:12 EDT] example_4 [gq-only] loop 4/8: optimizer iter 100/300 compliance=2.741001e+00, max_change=2.157e-01, p=3.00
+[2026-04-14 19:30:45 EDT] example_4 [gq-only] loop 4/8: optimizer iter 125/300 compliance=2.741532e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 19:31:18 EDT] example_4 [gq-only] loop 4/8: optimizer iter 150/300 compliance=2.740338e+00, max_change=2.497e-01, p=3.00
+[2026-04-14 19:31:51 EDT] example_4 [gq-only] loop 4/8: optimizer iter 175/300 compliance=2.738875e+00, max_change=1.203e-02, p=3.00
+[2026-04-14 19:32:19 EDT] example_4 [gq-only] loop 4/8: optimizer iter 196/300 compliance=2.738740e+00, max_change=8.211e-03, p=3.00
+[2026-04-14 19:32:20 EDT] example_4 [gq-only] loop 4 complete: iterations=196, status=converged, max_change=8.211e-03, Dk=9.9376e-02, gC=1.1789e-01, gq=1.5848e-01, cost_index_total=2.8112e+06
+[2026-04-14 20:03:04 EDT] example_4 [gq-only] mesh update after loop 4: refine_union=2707, after_refine=24677, coarsen_mark=1948, after_coarsen=24321, changed=True
+[2026-04-14 20:03:04 EDT] example_4 [gq-only] loop 5/8 start on 24321 elements
+[2026-04-14 20:03:07 EDT] example_4 [gq-only] loop 5/8: optimizer iter 1/300 compliance=2.760943e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 20:04:34 EDT] example_4 [gq-only] loop 5/8: optimizer iter 25/300 compliance=2.745946e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 20:06:04 EDT] example_4 [gq-only] loop 5/8: optimizer iter 50/300 compliance=2.745975e+00, max_change=2.497e-01, p=3.00
+[2026-04-14 20:07:35 EDT] example_4 [gq-only] loop 5/8: optimizer iter 75/300 compliance=2.743725e+00, max_change=6.406e-02, p=3.00
+[2026-04-14 20:09:06 EDT] example_4 [gq-only] loop 5/8: optimizer iter 100/300 compliance=2.743740e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 20:10:36 EDT] example_4 [gq-only] loop 5/8: optimizer iter 125/300 compliance=2.744766e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 20:12:06 EDT] example_4 [gq-only] loop 5/8: optimizer iter 150/300 compliance=2.742426e+00, max_change=1.646e-01, p=3.00
+[2026-04-14 20:13:37 EDT] example_4 [gq-only] loop 5/8: optimizer iter 175/300 compliance=2.741435e+00, max_change=2.158e-01, p=3.00
+[2026-04-14 20:15:08 EDT] example_4 [gq-only] loop 5/8: optimizer iter 200/300 compliance=2.746687e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 20:16:40 EDT] example_4 [gq-only] loop 5/8: optimizer iter 225/300 compliance=2.740924e+00, max_change=2.374e-01, p=3.00
+[2026-04-14 20:18:11 EDT] example_4 [gq-only] loop 5/8: optimizer iter 250/300 compliance=2.740263e+00, max_change=1.791e-01, p=3.00
+[2026-04-14 20:19:40 EDT] example_4 [gq-only] loop 5/8: optimizer iter 275/300 compliance=2.739764e+00, max_change=2.497e-01, p=3.00
+[2026-04-14 20:21:10 EDT] example_4 [gq-only] loop 5/8: optimizer iter 300/300 compliance=2.742343e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 20:21:14 EDT] example_4 [gq-only] loop 5 complete: iterations=300, status=max_opt_iters, max_change=2.498e-01, Dk=8.5590e-02, gC=7.6702e-02, gq=6.3613e-02, cost_index_total=1.0108e+07
+[2026-04-14 20:21:14 EDT] example_4 [gq-only] stopping after loop 5: optimizer_status=max_opt_iters, max_change=2.498e-01; skipping further adaptivity on a nonconverged design
+[2026-04-14 20:21:14 EDT] example_4: gq-only phase finished with 5 loops, final_elements=24321, all_optimizer_converged=False
+[2026-04-14 20:21:14 EDT] example_4: starting fixed baseline 12288
+[2026-04-14 20:21:16 EDT] example_4 [fixed 12288]: optimizer iter 1/300 compliance=1.830247e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 20:21:57 EDT] example_4 [fixed 12288]: optimizer iter 25/300 compliance=3.231555e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 20:22:39 EDT] example_4 [fixed 12288]: optimizer iter 50/300 compliance=2.745942e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 20:23:21 EDT] example_4 [fixed 12288]: optimizer iter 75/300 compliance=2.743654e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 20:24:02 EDT] example_4 [fixed 12288]: optimizer iter 100/300 compliance=2.741561e+00, max_change=1.841e-01, p=3.00
+[2026-04-14 20:24:43 EDT] example_4 [fixed 12288]: optimizer iter 125/300 compliance=2.741223e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 20:25:24 EDT] example_4 [fixed 12288]: optimizer iter 150/300 compliance=2.745092e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 20:26:06 EDT] example_4 [fixed 12288]: optimizer iter 175/300 compliance=2.741281e+00, max_change=1.649e-01, p=3.00
+[2026-04-14 20:26:47 EDT] example_4 [fixed 12288]: optimizer iter 200/300 compliance=2.740625e+00, max_change=2.490e-02, p=3.00
+[2026-04-14 20:27:13 EDT] example_4 [fixed 12288]: optimizer iter 216/300 compliance=2.740555e+00, max_change=6.688e-03, p=3.00
+[2026-04-14 20:27:15 EDT] example_4: fixed baseline 12288 finished with iterations=216, status=converged, gC=1.3528e-01, gq=2.1987e-01
+[2026-04-14 20:27:15 EDT] example_4: starting fixed baseline 24576
+[2026-04-14 20:27:19 EDT] example_4 [fixed 24576]: optimizer iter 1/300 compliance=1.832373e+00, max_change=1.918e-01, p=3.00
+[2026-04-14 20:28:42 EDT] example_4 [fixed 24576]: optimizer iter 25/300 compliance=3.159129e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 20:30:08 EDT] example_4 [fixed 24576]: optimizer iter 50/300 compliance=2.760439e+00, max_change=2.497e-01, p=3.00
+[2026-04-14 20:31:34 EDT] example_4 [fixed 24576]: optimizer iter 75/300 compliance=2.756147e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 20:33:00 EDT] example_4 [fixed 24576]: optimizer iter 100/300 compliance=2.752871e+00, max_change=2.497e-01, p=3.00
+[2026-04-14 20:34:28 EDT] example_4 [fixed 24576]: optimizer iter 125/300 compliance=2.750245e+00, max_change=3.975e-02, p=3.00
+[2026-04-14 20:35:55 EDT] example_4 [fixed 24576]: optimizer iter 150/300 compliance=2.750342e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 20:37:22 EDT] example_4 [fixed 24576]: optimizer iter 175/300 compliance=2.755151e+00, max_change=2.498e-01, p=3.00
+[2026-04-14 20:38:49 EDT] example_4 [fixed 24576]: optimizer iter 200/300 compliance=2.747317e+00, max_change=1.071e-01, p=3.00
+[2026-04-14 20:40:16 EDT] example_4 [fixed 24576]: optimizer iter 225/300 compliance=2.746775e+00, max_change=5.394e-02, p=3.00
+[2026-04-14 20:41:42 EDT] example_4 [fixed 24576]: optimizer iter 250/300 compliance=2.746371e+00, max_change=2.497e-01, p=3.00
+[2026-04-14 20:42:38 EDT] example_4 [fixed 24576]: optimizer iter 266/300 compliance=2.746382e+00, max_change=5.278e-03, p=3.00
+[2026-04-14 20:42:41 EDT] example_4: fixed baseline 24576 finished with iterations=266, status=converged, gC=6.9007e-02, gq=1.0269e-01
+[2026-04-14 20:42:44 EDT] Finished benchmark for example_4: total_iterations=2016, total_cost_index=3.1462e+07, all_optimizer_converged=False
+[2026-04-14 20:42:44 EDT] Finished article_examples batch

@@ -1,0 +1,14 @@
+example,phase,phase_kind,phase_target,status,started_at,ended_at,wall_seconds,iterations,cost_index,final_elements,loop_count,all_optimizer_converged,optimizer_status
+example_1,total,aggregate,,completed,2026-04-11T18:13:01-04:00,2026-04-11T18:15:27-04:00,145.11448625288904,469,744008.0,nan,9,True,all_completed_converged
+example_1,adaptive,adaptive,,completed,2026-04-11T18:13:02-04:00,2026-04-11T18:14:08-04:00,66.77762616239488,235,310147.0,4218,4,True,all_converged
+example_1,gq_only,gq_only,,completed,2026-04-11T18:14:08-04:00,2026-04-11T18:14:52-04:00,43.57493404857814,174,188101.0,2924,4,True,all_converged
+example_1,fixed_4096,fixed,4096,completed,2026-04-11T18:14:52-04:00,2026-04-11T18:15:26-04:00,33.66264665406197,60,245760.0,4096,1,True,converged
+example_2,total,aggregate,,completed,2026-04-11T18:15:27-04:00,2026-04-11T18:20:39-04:00,312.2714823875576,692,1327810.0,nan,9,True,all_completed_converged
+example_2,adaptive,adaptive,,completed,2026-04-11T18:15:27-04:00,2026-04-11T18:17:23-04:00,115.91933544073254,277,351466.0,7191,4,True,all_converged
+example_2,gq_only,gq_only,,completed,2026-04-11T18:17:23-04:00,2026-04-11T18:19:26-04:00,123.5495073525235,323,411096.0,4487,4,True,all_converged
+example_2,fixed_6144,fixed,6144,completed,2026-04-11T18:19:26-04:00,2026-04-11T18:20:38-04:00,71.65522219333798,92,565248.0,6144,1,True,converged
+example_3,total,aggregate,,completed,2026-04-11T18:20:39-04:00,2026-04-11T19:15:11-04:00,3272.5712503269315,1213,15442099.0,nan,10,False,contains_nonconverged_phase
+example_3,adaptive,adaptive,,completed,2026-04-11T18:20:39-04:00,2026-04-11T18:34:53-04:00,854.2313313307241,315,1446837.0,16363,4,True,all_converged
+example_3,gq_only,gq_only,,completed,2026-04-11T18:34:53-04:00,2026-04-11T18:45:44-04:00,651.1732524335384,437,1527038.0,7177,4,True,all_converged
+example_3,fixed_16384,fixed,16384,completed,2026-04-11T18:45:44-04:00,2026-04-11T18:51:24-04:00,339.7993384608999,161,2637824.0,16384,1,True,converged
+example_3,fixed_32768,fixed,32768,completed,2026-04-11T18:51:24-04:00,2026-04-11T19:15:09-04:00,1424.8616873798892,300,9830400.0,32768,1,False,max_opt_iters

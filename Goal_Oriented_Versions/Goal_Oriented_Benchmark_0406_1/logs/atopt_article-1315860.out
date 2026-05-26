@@ -1,0 +1,12 @@
+## SLURM PROLOG ###############################################################
+##    Job ID : 1315860
+##  Job Name : atopt_article
+##  Nodelist : node2345
+##      CPUs : 1
+##  Mem/Node : 32768 MB
+## Directory : /oscar/home/ywan1262/Goal_Oriented_Benchmark
+##   Job Started : Mon Apr  6 04:36:07 PM EDT 2026
+###############################################################################
+  [WARNING] Filter radius rmin=0.0625 < min element size h_min=0.0884 (rmin/h_min=0.71); filter may be inactive on coarse elements.
+  [WARNING] Filter radius rmin=0.0400 < min element size h_min=0.0884 (rmin/h_min=0.45); filter may be inactive on coarse elements.
+  [WARNING] Filter radius rmin=0.0400 < min element size h_min=0.0442 (rmin/h_min=0.91); filter may be inactive on coarse elements.

@@ -1,0 +1,3 @@
+loop,elements,paper_target_elements,elements_delta_to_paper,iterations,optimizer_converged,optimizer_status,final_max_density_change,compliance,gC,gq,Dk,cost_index_increment,cost_index_total
+1,384,384,0,31,True,converged,0.0036910705441420832,2.3342971212736563,2.7744877533360954,11.113510936897924,nan,11904.0,11904.0
+2,690,1426,-736,19,True,converged,0.007036648108135091,3.1088208922036173,2.3623938285528325,8.099638073362726,0.03394453991132949,13110.0,25014.0
